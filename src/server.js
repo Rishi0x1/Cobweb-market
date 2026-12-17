@@ -1,0 +1,18 @@
+const app = require('./app');
+
+// Default to the loopback address so a plain `npm run dev` can only be reached
+// from this computer, never from other machines on the same network.
+// Docker sets HOST=0.0.0.0 because it can't forward traffic otherwise; there,
+// docker-compose provides the protection by publishing the port on loopback only.
+const HOST = process.env.HOST || '127.0.0.1';
+const PORT = Number(process.env.PORT) || 3000;
+
+app.listen(PORT, HOST, (err) => {
+  // A common cause is another program already using the port.
+  // Exiting with an error code makes the failure obvious instead of hanging.
+  if (err) {
+    console.error(`Could not start the server on ${HOST}:${PORT}:`, err.message);
+    process.exit(1);
+  }
+  console.log(`Cobweb Market is running at http://${HOST}:${PORT}`);
+});

@@ -1,0 +1,20 @@
+# Dependencies: recreated by `npm install` from package-lock.json
+node_modules/
+
+# The SQLite database and anything else the app generates
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Files users upload
+uploads/
+
+# Local settings and secrets
+.env
+.env.*
+
+# Logs and operating system clutter
+npm-debug.log*
+.DS_Store
+Thumbs.db

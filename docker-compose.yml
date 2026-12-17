@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    environment:
+      # Inside the container the app must listen on every interface, or Docker
+      # can't forward traffic to it.
+      HOST: 0.0.0.0
+      PORT: 3000
+    ports:
+      # Publish on the host's loopback address only. Writing "3000:3000" would
+      # publish it on every network interface, so anyone on the same Wi-Fi
+      # could reach this deliberately vulnerable app.
+      - "127.0.0.1:3000:3000"
+    # Runs a tiny init process as the container's first process. It passes
+    # stop signals on to Node, so `docker compose down` stops the app at once
+    # instead of waiting 10 seconds and killing it.
+    init: true

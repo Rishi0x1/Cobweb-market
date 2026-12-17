@@ -1,0 +1,18 @@
+{
+  "name": "cobweb-market",
+  "version": "0.1.0",
+  "description": "An intentionally vulnerable online marketplace for practising web security. Run it locally only.",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0"
+  }
+}
