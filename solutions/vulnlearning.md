@@ -41,7 +41,7 @@ Every entry below quotes both versions and explains the difference.
 | 11 | Avatar upload bypass | `upload-avatar` | 3 | [Built](#picture-perfect-upload-avatar) |
 | 12 | JWT none algorithm | `jwt-none` | 2 | [Built](#unsigned-and-delivered-jwt-none) |
 | 12 | JWT weak secret | `jwt-weak-secret` | 3 | [Built](#crack-the-seal-jwt-weak-secret) |
-| 13 | SSRF in avatar import | `ssrf-avatar` | 3 | Not built yet |
+| 13 | SSRF in avatar import | `ssrf-avatar` | 3 | [Built](#long-distance-relationship-ssrf-avatar) |
 | 14 | Coupon race condition | `race-coupon` | 3 | Not built yet |
 | 15 | Prototype pollution in settings | `proto-settings` | 4 | Not built yet |
 
@@ -1295,3 +1295,166 @@ fails verification.
 - **Consider asymmetric signatures (RS256/ES256/EdDSA)** when several services verify tokens: they only need the public key, so a breach of one service doesn't reveal the signing key.
 - **Keep tokens short-lived** and have a way to revoke them, such as a token version number stored with the user.
 - **Check for it:** run `jwt_tool` or hashcat against your own tokens with common wordlists as part of security testing.
+
+---
+
+## Long-distance relationship (`ssrf-avatar`)
+
+**Category:** Server-side request forgery · **Difficulty:** 3 ·
+**OWASP Top 10:** A10 Server-Side Request Forgery · **CWE-918:** Server-Side Request Forgery
+
+### 1. The bug in one sentence
+
+"Import avatar from a link" lets the player choose any URL, and the server
+fetches it and shows the reply, so the player can make the shop's server read
+internal services that the player can't reach themselves.
+
+### 2. Where it is
+
+- `src/routes/profile.js`: `POST /profile/avatar-url`
+- The target: `services/internal-api/server.js`, the "Cobweb Stock Service"
+- The lab guard that limits the damage: `src/lab-guard.js`
+
+### 3. The vulnerable code
+
+```js
+// VULNERABLE: the only check is that it looks like a web link
+if (!/^https?:\/\//i.test(link)) {
+  return renderProfile(/* ... 'Enter a link starting with http:// or https://' */);
+}
+// ...
+response = await guardedGet(link);
+// ...
+// VULNERABLE: "helpfully" shows what the server got back
+fetched: {
+  status: response.status,
+  contentType: response.contentType,
+  text: response.body.toString('utf8').slice(0, MAX_SHOWN_CHARACTERS),
+}
+```
+
+Three mistakes combine:
+
+1. **The destination is never checked.** The scheme is checked, but the
+   **host and port** decide where the request goes, and they're the player's choice.
+2. **The reply is shown back.** Without that, this would be "blind" SSRF:
+   the attacker could only make requests and guess from timing. Showing the
+   body turns it into a **full read** of any page the server can reach.
+3. **Detailed errors.** `ECONNREFUSED` (nothing listening) versus a reply
+   versus a timeout tells the attacker which hosts and ports exist, so the
+   server becomes a port scanner for the internal network.
+
+The other half of the bug is in the **target**: the stock service has an
+`/admin` area with no login, because "only our own servers can reach it".
+Network position is being used as authentication, and SSRF borrows the
+server's position.
+
+### 4. Why it happens
+
+- **"Fetch a URL" features are everywhere:** avatar or file import, link
+  previews (chat apps, social media cards), webhooks, PDF and screenshot
+  generators, RSS readers, "import from URL" in CMSs, XML parsers fetching
+  external entities (XXE).
+- **Blocklists on the URL text don't work.** Blocking `localhost` and
+  `127.0.0.1` misses `127.1`, `2130706433` (decimal), `0x7f000001`, `[::1]`,
+  `[::ffff:127.0.0.1]`, a DNS name that points at an internal address, and a
+  public URL that **redirects** to an internal one.
+- **DNS rebinding:** even a correct check of the resolved address fails if
+  the HTTP library resolves the name a second time. A hostile DNS server
+  answers with a public address for the check and an internal one for the connection.
+- **Internal services trust the network.** Admin panels, Redis, Elasticsearch,
+  Docker's API and cloud metadata often need no login from inside.
+
+### 5. How it's exploited
+
+<details>
+<summary>Spoiler: the exploit</summary>
+
+1. Run `npm run lab` next to `npm run dev`, or use Docker.
+2. On your profile, import the example avatar
+   (`http://127.0.0.1:4101/avatars/web.png`, or `http://cdn:4101/...` in
+   Docker). It works, so the server fetches links for you.
+3. Point it at something that isn't an image, like the shop's own home page
+   `http://127.0.0.1:3000/`. The error shows the reply. That's your read primitive.
+4. Find the internal service. Try ports near the CDN's: `http://127.0.0.1:4100/`.
+   (In Docker: `http://internal-api:4100/`. The CDN alias `cdn` is the same
+   container, so `http://cdn:4100/` works too.) `ECONNREFUSED` means nothing
+   is there. Burp Intruder over a range of ports finds it quickly.
+5. The service lists its endpoints: `/` → `/admin` → `/admin/flag`.
+6. Import `http://127.0.0.1:4100/admin/flag`. The reply contains the flag.
+   (`/admin/config` shows the kind of fake secret an attacker would also grab.)
+
+</details>
+
+### 6. Impact
+
+- **Reading internal services** (this lab): admin panels, internal APIs,
+  monitoring dashboards and databases with HTTP interfaces.
+- **Cloud credential theft:** on AWS, GCP and Azure, `169.254.169.254`
+  serves instance metadata, including temporary credentials for the server's
+  cloud role. In the **2019 Capital One breach**, an SSRF reached that address,
+  and the stolen credentials were used to download data on about 100 million customers.
+- **Internal network mapping** through error messages and timing.
+- **Attacking internal services** that accept GET requests with side
+  effects, or with other schemes such as `gopher://` in older libraries that support them.
+- **Bypassing IP-based access controls,** because the request comes from a trusted server.
+
+**What the lab guard does:** this lab is meant to be published, so even the
+vulnerable version can never reach the internet, your home network or a
+metadata service. `src/lab-guard.js` is not part of the challenge. It resolves
+the host, checks every address against the lab's own networks, always refuses
+`169.254.0.0/16`, connects only to the address it checked, never follows
+redirects, and stops after 5 seconds or 1 MB. Those are exactly the controls
+a real application should have, as section 8 shows.
+
+### 7. The fix
+
+```js
+// SECURE: the link must point at our image CDN and nowhere else
+let origin = null;
+try {
+  origin = new URL(link).origin;
+} catch {}
+if (origin !== IMAGE_CDN_ORIGIN) {
+  return renderProfile(/* ... 'Avatars can only be imported from our image CDN' */);
+}
+// ...
+// SECURE: one vague message, whatever went wrong
+const message = 'Could not fetch that image.';
+// SECURE: nothing about a non-image reply is shown
+```
+
+1. **Allowlist the destination.** The parsed **origin** (scheme, host and
+   port) must equal the one image host we trust. Comparing the parsed origin,
+   not the text, means `http://127.0.0.1:4101@127.0.0.1:4100/admin/flag`
+   (where `127.0.0.1:4101` is just a username) and
+   `http://cdn.example.internal/` don't match.
+2. **Show nothing from the reply** except "it wasn't an image".
+3. **One error message** for every failure, so there's no port scanning.
+4. The image still has to pass the magic-byte check, and is saved under a random name.
+
+**Why it blocks the attack:** `http://127.0.0.1:4100/admin/flag` has the
+origin `http://127.0.0.1:4100`, which isn't the CDN's, so the server never
+sends the request at all.
+
+### 8. Fixing it in production
+
+- **Avoid fetching user URLs if you can.** Let users upload the file
+  instead, or fetch only from a fixed list of partner hosts.
+- **Allowlist destinations** by parsed scheme, host and port. Never blocklist strings.
+- **If you must fetch arbitrary public URLs** (link previews, webhooks):
+  - resolve the name yourself, reject private, loopback, link-local and
+    metadata addresses (IPv4 and IPv6, including mapped forms), and **connect
+    to the address you checked**. In Node, a custom `lookup` or a library like
+    `ssrf-req-filter` or `request-filtering-agent` does this.
+  - don't follow redirects, or check every hop again
+  - allow only `http` and `https`
+  - set timeouts and size limits
+- **Isolate the fetcher:** run it in a separate service or network segment
+  with no route to internal systems, or through an egress proxy that enforces the rules.
+- **Protect cloud metadata:** require IMDSv2 on AWS (it needs a `PUT` with a
+  token, which simple SSRF can't do), and give servers the smallest possible cloud roles.
+- **Don't trust the network:** internal services should require authentication too ("zero trust").
+- **Don't reflect fetched content or detailed errors** to users.
+- **Test it** with Burp Collaborator (to detect blind SSRF), the list of
+  alternative IP spellings above, and redirects from a server you control.

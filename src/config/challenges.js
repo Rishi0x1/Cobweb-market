@@ -61,4 +61,11 @@ module.exports = [
     difficulty: 3,
     description: 'The vault at /admin/vault accepts nothing but a properly signed admin token. Properly signed with what, though?',
   },
+  {
+    id: 'ssrf-avatar',
+    name: 'Long-distance relationship',
+    category: 'Server-side request forgery',
+    difficulty: 3,
+    description: 'You can import your avatar from a link, and the shop fetches it for you. Somewhere on the shop\'s internal network, a stock service with an admin area trusts every request that comes from inside.',
+  },
 ];

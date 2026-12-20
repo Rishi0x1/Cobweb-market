@@ -8,6 +8,11 @@ services:
       PORT: 3000
       # The bot's address on the private lab network.
       BOT_URL: http://bot:4000
+      # The fake internal services for the SSRF challenge, on the lab network.
+      INTERNAL_API_URL: http://internal-api:4100
+      IMAGE_CDN_ORIGIN: http://cdn:4101
+      # The lab guard only lets the app fetch addresses on the lab network.
+      LAB_ALLOWED_CIDRS: 172.30.83.0/24
     ports:
       # Publish on the host's loopback address only. Writing "3000:3000" would
       # publish it on every network interface, so anyone on the same Wi-Fi
@@ -42,12 +47,31 @@ services:
     networks:
       - lab
 
+  internal-api:
+    build: ./services/internal-api
+    environment:
+      HOST: 0.0.0.0
+    # No "ports:" section: like the bot, it's only reachable from the lab
+    # network. That's what makes it "internal", and why reaching it from
+    # your browser takes an SSRF.
+    init: true
+    networks:
+      lab:
+        # The same container also answers to "cdn", the image CDN's name.
+        aliases:
+          - cdn
+
 networks:
   # internal: true means this network has no route to the outside world.
   # Containers on it can talk to each other, but not to the internet, so even
   # a browser running players' scripts can't send anything out of the lab.
   lab:
     internal: true
+    # A fixed address range, so the lab guard (LAB_ALLOWED_CIDRS above) knows
+    # exactly which addresses belong to the lab.
+    ipam:
+      config:
+        - subnet: 172.30.83.0/24
 
 volumes:
   cobweb-data:

@@ -12,6 +12,8 @@ const { AVATARS_DIR, detectImageType } = require('../uploads');
 const { field, isValidEmail } = require('../utils/validation');
 const { isVulnerable } = require('../middleware/challenges');
 const { sendBotVisit } = require('../bot');
+const { guardedGet, LabGuardError } = require('../lab-guard');
+const { IMAGE_CDN_ORIGIN, sendFlagToInternalApi } = require('../lab-services');
 
 const router = express.Router();
 
@@ -48,7 +50,19 @@ function keepOnlyFileName(originalName) {
   return name;
 }
 
-function renderProfile(req, res, { status = 200, errors = [], saved = null, values = {} } = {}) {
+// Points the user at their new avatar file and deletes the old one.
+function replaceAvatar(userId, filename) {
+  const { avatar_filename: oldFilename } = findAvatar.get(userId);
+  updateAvatar.run(filename, userId);
+
+  if (oldFilename && oldFilename !== filename) {
+    // basename() keeps only the last part of the name, so even a bad value
+    // in the database can't point this delete outside the avatars folder.
+    fs.rmSync(path.join(AVATARS_DIR, path.basename(oldFilename)), { force: true });
+  }
+}
+
+function renderProfile(req, res, { status = 200, errors = [], saved = null, values = {}, fetched = null } = {}) {
   const { avatar_filename: avatarFilename } = findAvatar.get(req.user.id);
   res.status(status).render('profile', {
     title: 'Your profile',
@@ -56,6 +70,9 @@ function renderProfile(req, res, { status = 200, errors = [], saved = null, valu
     errors,
     saved,
     values,
+    // What the server got back from an avatar link, shown in vulnerable mode only.
+    fetched,
+    exampleImageUrl: `${IMAGE_CDN_ORIGIN}/avatars/web.png`,
   });
 }
 
@@ -141,14 +158,7 @@ router.post('/avatar', (req, res, next) => {
       fs.writeFileSync(path.join(AVATARS_DIR, filename), req.file.buffer, { flag: 'wx' });
     }
 
-    const { avatar_filename: oldFilename } = findAvatar.get(req.user.id);
-    updateAvatar.run(filename, req.user.id);
-
-    if (oldFilename && oldFilename !== filename) {
-      // basename() keeps only the last part of the name, so even a bad value
-      // in the database can't point this delete outside the avatars folder.
-      fs.rmSync(path.join(AVATARS_DIR, path.basename(oldFilename)), { force: true });
-    }
+    replaceAvatar(req.user.id, filename);
 
     // The admin "reviews" every new avatar by opening the file itself, carrying
     // the upload-avatar flag in a readable cookie. This happens in both modes.
@@ -157,6 +167,93 @@ router.post('/avatar', (req, res, next) => {
 
     res.redirect('/profile?saved=avatar');
   });
+});
+
+const MAX_LINK_LENGTH = 2000;
+// How much of a non-image reply the vulnerable version shows.
+const MAX_SHOWN_CHARACTERS = 2000;
+
+// Import an avatar from a link: the server fetches the image itself.
+router.post('/avatar-url', async (req, res) => {
+  const link = field(req.body, 'url').slice(0, MAX_LINK_LENGTH);
+  const values = { url: link };
+
+  if (isVulnerable('ssrf-avatar')) {
+    // VULNERABLE: the only check is that it looks like a web link. Which host
+    // and port it points at is never considered, so the player decides where
+    // the SERVER sends a request, including places only the server can reach.
+    if (!/^https?:\/\//i.test(link)) {
+      return renderProfile(req, res, { status: 400, errors: ['Enter a link starting with http:// or https://'], values });
+    }
+  } else {
+    // SECURE: the link must point at our image CDN and nowhere else.
+    // Comparing the parsed origin (scheme + host + port) rather than the text
+    // means tricks like "http://cdn.example@internal/" or
+    // "http://cdn.example.internal/" don't match.
+    let origin = null;
+    try {
+      origin = new URL(link).origin;
+    } catch {
+      // Not a URL at all; origin stays null.
+    }
+    if (origin !== IMAGE_CDN_ORIGIN) {
+      return renderProfile(req, res, {
+        status: 400,
+        errors: [`Avatars can only be imported from our image CDN (${IMAGE_CDN_ORIGIN}).`],
+        values,
+      });
+    }
+  }
+
+  await sendFlagToInternalApi();
+
+  // Both versions fetch through the lab guard, which only ever connects to
+  // addresses inside the lab (never the internet or 169.254.169.254).
+  let response;
+  try {
+    response = await guardedGet(link);
+  } catch (err) {
+    if (err instanceof LabGuardError) {
+      return renderProfile(req, res, { status: 400, errors: [err.message], values });
+    }
+    // VULNERABLE: the exact network error ("connection refused", "timed out")
+    // tells an attacker whether something is listening on that host and
+    // port, which is enough to map an internal network one port at a time.
+    // SECURE: one vague message, whatever went wrong.
+    const message = isVulnerable('ssrf-avatar')
+      ? `Could not fetch that link: ${err.code || err.message}`
+      : 'Could not fetch that image.';
+    return renderProfile(req, res, { status: 400, errors: [message], values });
+  }
+
+  // Whatever came back must really be an image, in both versions.
+  const extension = response.status === 200 ? detectImageType(response.body) : null;
+  if (!extension) {
+    if (isVulnerable('ssrf-avatar')) {
+      // VULNERABLE: "helpfully" shows what the server got back. This turns
+      // a blind request into a full read of any internal page.
+      return renderProfile(req, res, {
+        status: 400,
+        errors: ["That link didn't return a PNG or JPEG image."],
+        values,
+        fetched: {
+          status: response.status,
+          contentType: response.contentType,
+          text: response.body.toString('utf8').slice(0, MAX_SHOWN_CHARACTERS),
+        },
+      });
+    }
+    // SECURE: nothing about the reply is shown.
+    return renderProfile(req, res, { status: 400, errors: ["That link didn't return a PNG or JPEG image."], values });
+  }
+
+  // From here it's the same as a safe upload: a random name and the
+  // extension that matches the image's real type.
+  const filename = `${crypto.randomBytes(16).toString('hex')}.${extension}`;
+  fs.writeFileSync(path.join(AVATARS_DIR, filename), response.body, { flag: 'wx' });
+  replaceAvatar(req.user.id, filename);
+
+  res.redirect('/profile?saved=avatar');
 });
 
 module.exports = router;

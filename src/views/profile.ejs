@@ -32,6 +32,22 @@
       <input id="avatar" name="avatar" type="file" accept="image/png,image/jpeg" required>
       <button type="submit">Upload avatar</button>
     </form>
+
+    <form method="post" action="/profile/avatar-url">
+      <label for="avatar-url">Or import one from a link</label>
+      <input id="avatar-url" name="url" type="text" maxlength="2000"
+             placeholder="<%= exampleImageUrl %>" value="<%= values.url || '' %>" required>
+      <button type="submit">Import avatar</button>
+    </form>
+    <p class="search-help">Try one from our image CDN: <code><%= exampleImageUrl %></code></p>
+
+    <% if (fetched) { %>
+      <div class="fetched-reply">
+        <p>The link answered with status <%= fetched.status %>
+          <% if (fetched.contentType) { %>(<code><%= fetched.contentType %></code>)<% } %>:</p>
+        <pre><%= fetched.text %></pre>
+      </div>
+    <% } %>
   </section>
 
   <section class="form-card">

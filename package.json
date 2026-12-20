@@ -9,6 +9,7 @@
     "dev": "node --watch src/server.js",
     "seed": "node src/db/seed.js",
     "bot": "node services/bot/server.js",
+    "lab": "node services/internal-api/server.js",
     "bot:install": "cd services/bot && npm install && npx playwright-core install chromium"
   },
   "engines": {
