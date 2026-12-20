@@ -16,7 +16,12 @@ COPY package.json package-lock.json ./
 
 # `npm ci` installs exactly the versions in package-lock.json, so every build
 # gets the same dependencies. --omit=dev skips packages only needed while developing.
-RUN npm ci --omit=dev
+# --ignore-scripts stops packages running their own install commands. None of
+# ours need one: better-sqlite3 ships ready-made binaries for every platform in
+# its prebuilds/ folder, but npm would otherwise try to compile it from C++
+# source, which fails here because this slim image has no compiler or Python.
+# It's also safer: install scripts are a favourite trick of malicious packages.
+RUN npm ci --omit=dev --ignore-scripts
 
 COPY src ./src
 

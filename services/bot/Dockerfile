@@ -8,7 +8,9 @@ ENV NODE_ENV=production
 WORKDIR /bot
 
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+# --ignore-scripts: playwright-core needs no install commands, because this
+# image already contains the browser.
+RUN npm ci --omit=dev --ignore-scripts
 
 COPY server.js ./
 
