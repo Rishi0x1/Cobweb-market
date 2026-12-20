@@ -1,0 +1,15 @@
+// Every challenge in Cobweb Market. Each one has a vulnerable and a secure
+// version of some code, switched with isVulnerable('<id>'), and one random flag.
+//
+// difficulty: 1 (warm-up) to 4 (hard).
+// Descriptions say where to look, never how to exploit it.
+
+module.exports = [
+  {
+    id: 'warmup-comment',
+    name: 'Hidden in plain sight',
+    category: 'Information disclosure',
+    difficulty: 1,
+    description: 'A developer left something on the home page that was only meant for the team. What does the browser receive that it doesn\'t show you?',
+  },
+];

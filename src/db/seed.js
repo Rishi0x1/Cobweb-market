@@ -10,6 +10,7 @@ const bcrypt = require('bcryptjs');
 const db = require('./index');
 const sample = require('./seed-data');
 const { AVATARS_DIR } = require('../uploads');
+const { syncChallenges } = require('../middleware/challenges');
 
 // bcrypt's cost factor: every +1 doubles the work needed to hash one password.
 // At 12, one hash takes a fraction of a second, which nobody notices when logging in,
@@ -128,6 +129,9 @@ function seedDatabase() {
       dropAllTables();
       db.exec(schema);
       insertSampleData(users);
+      // The challenges table was just recreated empty, so every challenge gets
+      // a brand-new flag and progress starts again from zero.
+      syncChallenges();
 
       // Foreign keys were off while inserting, so check them by hand before
       // committing. This lists every row that points to a row that doesn't exist.
@@ -152,6 +156,7 @@ function seedDatabase() {
     `Database ready: ${sample.users.length} users, ${sample.products.length} products, ` +
       `${sample.reviews.length} reviews, ${sample.orders.length} orders.`
   );
+  console.log('Every challenge has a new random flag, and all progress has been reset.');
   console.log('Sample logins:');
   for (const user of sample.users) {
     if (user.password) {

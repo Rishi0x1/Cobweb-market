@@ -80,6 +80,18 @@ CREATE TABLE order_items (
   unit_price_cents INTEGER NOT NULL CHECK (unit_price_cents >= 0)
 );
 
+-- One row per challenge in src/config/challenges.js. The challenge's name and
+-- description live in that file; this table holds what changes per install:
+-- the random flag, the current mode and whether it has been solved.
+CREATE TABLE challenges (
+  id         TEXT PRIMARY KEY,
+  flag       TEXT NOT NULL UNIQUE,
+  -- 1 = vulnerable mode, 0 = secure mode. Every challenge starts vulnerable.
+  vulnerable INTEGER NOT NULL DEFAULT 1 CHECK (vulnerable IN (0, 1)),
+  -- NULL until the flag is submitted on the scoreboard.
+  solved_at  TEXT
+);
+
 -- Records which user used which coupon on which order.
 -- There is deliberately no UNIQUE (coupon_id, user_id) here: "once per user"
 -- is enforced by the checkout code inside a transaction. A database constraint

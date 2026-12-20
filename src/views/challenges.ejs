@@ -1,0 +1,36 @@
+<%- include('partials/header') %>
+
+<h1>Challenges</h1>
+<p>Every challenge starts in <strong>vulnerable</strong> mode. Find its flag, submit it on the
+   <a href="/scoreboard">scoreboard</a>, then switch it to <strong>secure</strong> mode and check
+   that your attack no longer works.</p>
+
+<ul class="challenge-list">
+  <% for (const challenge of challenges) { %>
+    <li class="challenge-card" id="<%= challenge.id %>">
+      <div class="challenge-heading">
+        <h2><%= challenge.name %></h2>
+        <% if (challenge.solvedAt) { %>
+          <span class="badge badge-solved">Solved</span>
+        <% } %>
+      </div>
+      <p class="challenge-meta">
+        <span><%= challenge.category %></span>
+        <span aria-label="Difficulty <%= challenge.difficulty %> of 4">Difficulty: <%= '●'.repeat(challenge.difficulty) + '○'.repeat(4 - challenge.difficulty) %></span>
+      </p>
+      <p><%= challenge.description %></p>
+
+      <form class="inline-form" method="post" action="/challenges/<%= challenge.id %>/mode">
+        <span>Mode:
+          <strong class="<%= challenge.vulnerable ? 'mode-vulnerable' : 'mode-secure' %>">
+            <%= challenge.vulnerable ? 'Vulnerable' : 'Secure' %>
+          </strong>
+        </span>
+        <input type="hidden" name="mode" value="<%= challenge.vulnerable ? 'secure' : 'vulnerable' %>">
+        <button type="submit">Switch to <%= challenge.vulnerable ? 'secure' : 'vulnerable' %></button>
+      </form>
+    </li>
+  <% } %>
+</ul>
+
+<%- include('partials/footer') %>

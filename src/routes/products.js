@@ -3,6 +3,7 @@ const express = require('express');
 const db = require('../db');
 const { requireLogin } = require('../middleware/auth');
 const { parseId } = require('../utils/validation');
+const { isVulnerable, getFlag } = require('../middleware/challenges');
 
 const router = express.Router();
 
@@ -63,7 +64,20 @@ function renderProductPage(res, product, { status = 200, errors = [], values = {
 }
 
 router.get('/', (req, res) => {
-  res.render('products/index', { title: 'Shop', products: listProducts.all() });
+  let developerNote = null;
+
+  if (isVulnerable('warmup-comment')) {
+    // VULNERABLE: a note meant for the team is put into the page inside an
+    // HTML comment. The browser doesn't display comments, but it still
+    // receives them, so anyone who views the page source can read the note.
+    developerNote = `TODO before launch: remove the test flag ${getFlag('warmup-comment')}`;
+  } else {
+    // SECURE: internal notes never go into the HTML at all. Anything sent to
+    // the browser has to be treated as public.
+    developerNote = null;
+  }
+
+  res.render('products/index', { title: 'Shop', products: listProducts.all(), developerNote });
 });
 
 router.get('/products/:id', (req, res, next) => {

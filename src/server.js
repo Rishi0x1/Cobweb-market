@@ -1,4 +1,5 @@
 const { isDatabaseEmpty, seedDatabase } = require('./db/seed');
+const { syncChallenges } = require('./middleware/challenges');
 
 // A brand-new install, such as the first `docker compose up`, has no tables yet,
 // and every page that reads the database would crash. Seeding here means the
@@ -8,6 +9,10 @@ if (isDatabaseEmpty()) {
   console.log('No database found, so creating one with sample data.');
   seedDatabase();
 }
+
+// Challenges added to the config since the last seed get their flag now,
+// without wiping anyone's progress on the others.
+syncChallenges();
 
 // Loaded only after seeding: some files prepare their SQL statements as soon as
 // they're loaded, and SQLite refuses to prepare a statement for a table that

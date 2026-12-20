@@ -1,0 +1,41 @@
+<%- include('partials/header') %>
+
+<h1>Scoreboard</h1>
+
+<p class="progress-text"><strong><%= solvedCount %></strong> of <%= challenges.length %> challenges solved.</p>
+<progress class="progress-bar" max="<%= challenges.length %>" value="<%= solvedCount %>"></progress>
+
+<% if (result && result.type === 'correct') { %>
+  <p class="form-success">Correct! You solved <strong><%= result.name %></strong>.</p>
+<% } else if (result && result.type === 'repeat') { %>
+  <p class="form-success">That's the flag for <strong><%= result.name %></strong>, which you've already solved.</p>
+<% } else if (result && result.type === 'wrong') { %>
+  <p class="form-error">That isn't the flag for any challenge.</p>
+<% } %>
+
+<form class="form-card" method="post" action="/scoreboard">
+  <label for="flag">Submit a flag</label>
+  <input id="flag" name="flag" type="text" placeholder="COBWEB{...}" maxlength="200" autocomplete="off" required>
+  <button type="submit">Submit</button>
+</form>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Challenge</th>
+      <th>Difficulty</th>
+      <th>Solved</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% for (const challenge of challenges) { %>
+      <tr>
+        <td><a href="/challenges#<%= challenge.id %>"><%= challenge.name %></a></td>
+        <td><%= challenge.difficulty %></td>
+        <td><%= challenge.solvedAt ? challenge.solvedAt.slice(0, 16) + ' UTC' : '—' %></td>
+      </tr>
+    <% } %>
+  </tbody>
+</table>
+
+<%- include('partials/footer') %>

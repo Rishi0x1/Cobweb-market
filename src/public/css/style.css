@@ -266,6 +266,61 @@ a {
   color: #1e6b3a;
 }
 
+.challenge-list {
+  padding: 0;
+  list-style: none;
+}
+
+.challenge-card {
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.challenge-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.challenge-heading h2 {
+  margin: 0;
+}
+
+.challenge-meta {
+  display: flex;
+  gap: 1.5rem;
+  color: #6b7280;
+}
+
+.badge {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.badge-solved {
+  background: #e7f6ec;
+  color: #1e6b3a;
+}
+
+.mode-vulnerable {
+  color: #9b1c1c;
+}
+
+.mode-secure {
+  color: #1e6b3a;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 1rem;
+  margin-bottom: 1.5rem;
+}
+
 .form-card {
   max-width: 420px;
   padding: 1.5rem;

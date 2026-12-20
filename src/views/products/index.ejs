@@ -1,5 +1,10 @@
 <%- include('../partials/header') %>
 
+<%# This EJS comment is removed on the server and never reaches the browser.
+    The HTML comment below is sent to every visitor. %>
+<% if (developerNote) { %>
+<!-- <%= developerNote %> -->
+<% } %>
 <h1>Cobweb Market</h1>
 <p>Fine goods for spiders, web designers and everyone in between.</p>
 
