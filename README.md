@@ -1,24 +1,83 @@
-# Cobweb Market
+<p align="center">
+  <img src="docs/banner.svg" alt="Cobweb Market: an intentionally vulnerable online shop for practising web security" width="100%">
+</p>
 
-> **Warning: this app is intentionally vulnerable.**
-> Run it only on your own computer or in a private GitHub Codespace.
-> Never deploy it to a public server or expose it to a network you share.
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2F7D5B"></a>
+  <img alt="Node.js 24 or newer" src="https://img.shields.io/badge/node-24%2B-6B4C8A?logo=nodedotjs&logoColor=white">
+  <img alt="Runs with Docker Compose" src="https://img.shields.io/badge/docker-compose-2D1838?logo=docker&logoColor=white">
+  <img alt="11 challenges" src="https://img.shields.io/badge/challenges-11-FFB627">
+  <img alt="Intentionally vulnerable" src="https://img.shields.io/badge/intentionally-vulnerable-E0445B">
+  <a href="https://github.com/Rishi0x1/Cobweb-market/actions/workflows/publish-images.yml"><img alt="Image build" src="https://github.com/Rishi0x1/Cobweb-market/actions/workflows/publish-images.yml/badge.svg"></a>
+</p>
 
-Cobweb Market is a small online shop for spider enthusiasts, full of
-deliberate security holes. It's built for practising web application
-security: find the bugs, capture the flags, then switch each bug to its
-secure version and watch your attack fail.
+> [!WARNING]
+> **This app is intentionally vulnerable.** Run it only on your own computer
+> or in a private GitHub Codespace. Never deploy it to a public server or
+> expose it to a network you share.
+
+Cobweb Market looks and works like a real online shop, with products, reviews,
+a cart, coupons and orders, but it's full of deliberate security holes. It's
+built for practising web application security: find the bugs, capture the
+flags, then switch each bug to its secure version and watch your attack fail.
+
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="The Cobweb Market home page: a hero with a dewy spider web, delivery perks and illustrated product cards" width="100%">
+</p>
+
+## What's inside
+
+**A shop that feels real**
+
+- 15 illustrated products, each with its own picture
+- Star ratings and customer reviews
+- A cart with a live item badge in the header, coupons and order history
+- Profiles with avatar upload, and saved settings
+- Works on phones as well as laptops
+
+**A lab built for learning**
 
 - **11 challenges** from beginner to hard: access control, SQL injection,
   XSS, file uploads, JWTs, SSRF, race conditions and prototype pollution.
-- **Every challenge has a vulnerable and a secure mode**, side by side in the
-  code, marked with `// VULNERABLE:` and `// SECURE:` comments.
+- **Vulnerable and secure modes** for every challenge, switched with one
+  click. Both versions sit side by side in the code, marked with
+  `// VULNERABLE:` and `// SECURE:` comments.
 - **Random flags** in the format `COBWEB{...}`, generated on each install, so
   nobody can copy them from the source code.
-- **An admin bot**, a headless browser that visits pages as the admin, so
-  XSS challenges have a real victim.
+- **A real admin bot**: a headless browser that logs in as the admin and opens
+  reviews, uploads and reported links, so XSS challenges have a real victim.
+- **A request catcher** at `/catcher` that records anything your attacks send out.
 - **Lab guards** that stay on in every mode, so even the vulnerable app can't
   reach the internet or run code on your machine.
+- **A full write-up** of every bug in [`solutions/vulnlearning.md`](solutions/vulnlearning.md),
+  with the exploits hidden behind spoilers.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/product.png" alt="A product page with a large picture, star rating, price and Add to cart button"></td>
+    <td width="50%"><img src="docs/screenshots/cart.png" alt="The cart with three items, quantities and an order summary with a coupon field"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Product pages</b> with ratings and reviews</td>
+    <td align="center"><b>A real cart</b> with coupons and checkout</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/challenges.png" alt="The challenges page: cards with category, difficulty and a vulnerable or secure mode switch"></td>
+    <td width="50%"><img src="docs/screenshots/scoreboard.png" alt="The scoreboard with a progress bar, a flag form and the list of challenges"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Challenges</b>, each with a vulnerable/secure switch</td>
+    <td align="center"><b>Scoreboard</b> to submit flags and track progress</td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/mobile.png" alt="The shop on a phone: two product cards per row with prices and Add to cart buttons" width="300">
+  <br>
+  <b>On a phone</b>
+</p>
 
 ## Quick start
 
@@ -29,29 +88,24 @@ You need [Docker](https://docs.docker.com/get-docker/) with Docker Compose.
 ```
 git clone https://github.com/Rishi0x1/Cobweb-market.git
 cd Cobweb-market
-docker compose up --build
+docker compose pull
+docker compose up
 ```
 
 Open http://127.0.0.1:3000. Press Ctrl+C to stop it.
 
-This starts the shop, the admin bot and the internal services for the SSRF
-challenge. Only the shop is reachable from your computer, and only at
-`127.0.0.1`.
+This downloads the prebuilt images from GitHub's container registry and starts
+the shop, the admin bot and the internal services for the SSRF challenge. Only
+the shop is reachable from your computer, and only at `127.0.0.1`.
 
-To use the prebuilt images from GitHub's container registry instead of
-building them yourself:
-
-```
-docker compose pull
-docker compose up
-```
+To build the images from the source code instead, run `docker compose up --build`.
 
 ### In GitHub Codespaces
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Rishi0x1/Cobweb-market)
 
-When the Codespace has started, run `docker compose up --build` in its
-terminal and open the forwarded port 3000.
+When the Codespace has started, run `docker compose pull` and then
+`docker compose up` in its terminal, and open the forwarded port 3000.
 
 **Keep the port private.** Codespaces makes forwarded ports private by
 default, so only you can open them. Never change it to public.
@@ -76,17 +130,18 @@ own terminal:
 
 ## How to play
 
-1. Open **Challenges** in the navigation bar. Each challenge has a short
-   description and a difficulty from 1 (●○○○) to 4 (●●●●).
-2. The first start prints sample logins in the terminal. You can also sign up.
+1. Open **Challenges** in the dark "Practice lab" bar at the top of every page.
+   Each challenge has a short description and a difficulty from 1 (●○○○) to 4 (●●●●).
+2. Log in with a sample account, `alice` / `alice-loves-spiders` or
+   `bob` / `bob-builds-webs`, or sign up.
 3. Find a flag, `COBWEB{...}`, and submit it on the **Scoreboard**.
 4. Switch the challenge to **secure** on the Challenges page and try your
    attack again. It should fail. Then read both versions in the code.
 
 Useful tools: your browser's DevTools, and
 [Burp Suite Community Edition](https://portswigger.net/burp/communitydownload).
-The **Catcher** page records any request sent to `/catcher/...`, for when you
-need somewhere to send stolen data.
+The **Request catcher** records any request sent to `/catcher/...`, for when
+you need somewhere to send stolen data.
 
 | Challenge | Category | Difficulty |
 | --------- | -------- | ---------- |
@@ -102,10 +157,11 @@ need somewhere to send stolen data.
 | Double dip | Business logic | ●●●○ |
 | Inheritance | Prototype pollution | ●●●● |
 
-**Spoilers:** [`solutions/vulnlearning.md`](solutions/vulnlearning.md) explains
-every bug: the vulnerable code, why it happens, the exploit (hidden in a
-collapsed section), the impact, and how to fix it in production. Try each
-challenge first.
+> [!TIP]
+> **Stuck?** [`solutions/vulnlearning.md`](solutions/vulnlearning.md) explains
+> every bug: how to set up your tools, the vulnerable code, why it happens, the
+> exploit (hidden in a collapsed section), the impact, and how to fix it in
+> production. Try each challenge first.
 
 ## Resetting
 
@@ -113,7 +169,7 @@ Reset the database (new flags, all challenges back to vulnerable, sample data
 restored):
 
 ```
-npm run seed                        # with npm
+npm run seed                          # with npm
 docker compose exec app npm run seed  # with Docker
 ```
 
@@ -124,7 +180,8 @@ the app.
 With Docker, `docker compose down -v` deletes the database and uploads
 volumes completely.
 
-## Settings
+<details>
+<summary><b>Settings</b> (environment variables)</summary>
 
 | Variable | Default     | What it does                    |
 | -------- | ----------- | ------------------------------- |
@@ -141,7 +198,10 @@ volumes completely.
 Keep `HOST` at `127.0.0.1` when running with npm. Inside Docker it is set to
 `0.0.0.0`, and docker-compose only publishes the port on `127.0.0.1`.
 
-## Project layout
+</details>
+
+<details>
+<summary><b>Project layout</b></summary>
 
 ```
 src/
@@ -149,16 +209,19 @@ src/
   app.js             Express setup and middleware
   config/            the list of challenges
   db/                schema, connection and sample data
-  middleware/        login checks, errors and challenge helpers
+  middleware/        login checks, cart count, errors and challenge helpers
   routes/            one file per area of the shop
   views/             EJS templates
-  public/            CSS and browser JavaScript
+  public/            CSS, browser JavaScript and the SVG illustrations
   lab-guard*.js      the always-on safety layers
 services/
   bot/               the admin bot (Playwright and Chromium)
   internal-api/      the fake internal services for SSRF
+docs/                the banner and screenshots in this README
 solutions/           spoilers
 ```
+
+</details>
 
 ## Contributing
 
