@@ -1,0 +1,12 @@
+<%# Shared by the home page and the search results, so both show products the same way. %>
+<ul class="product-grid">
+  <% for (const product of products) { %>
+    <li class="product-card">
+      <a href="/products/<%= product.id %>">
+        <span class="product-name"><%= product.name %></span>
+      </a>
+      <p class="product-description"><%= product.description %></p>
+      <p class="product-price"><%= formatPrice(product.price_cents) %></p>
+    </li>
+  <% } %>
+</ul>

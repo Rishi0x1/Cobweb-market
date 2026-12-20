@@ -1,0 +1,14 @@
+<%- include('../partials/header') %>
+
+<h1>Search</h1>
+
+<% if (q === '') { %>
+  <p>Type something in the search box to find products.</p>
+<% } else if (results.length === 0) { %>
+  <p>No products match <strong><%= q %></strong>.</p>
+<% } else { %>
+  <p><%= results.length %> <%= results.length === 1 ? 'product matches' : 'products match' %> <strong><%= q %></strong>.</p>
+  <%- include('../partials/product-grid', { products: results }) %>
+<% } %>
+
+<%- include('../partials/footer') %>

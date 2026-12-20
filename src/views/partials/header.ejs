@@ -9,6 +9,12 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/">Cobweb Market</a>
+    <%# GET, so a search has its own URL that can be bookmarked or shared. %>
+    <form class="search-form" method="get" action="/search" role="search">
+      <input type="search" name="q" placeholder="Search products" aria-label="Search products"
+             maxlength="100" value="<%= locals.q || '' %>">
+      <button type="submit">Search</button>
+    </form>
     <nav class="nav">
       <%# locals.user instead of user: if an error happens before loadUser runs,
           user was never set, and reading a missing variable would crash the error page. %>

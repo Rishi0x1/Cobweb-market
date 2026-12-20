@@ -6,7 +6,7 @@ const path = require('node:path');
 const express = require('express');
 const cookieParser = require('cookie-parser');
 
-const homeRoutes = require('./routes/home');
+const productRoutes = require('./routes/products');
 const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
 const { loadUser, requireAdmin } = require('./middleware/auth');
@@ -21,6 +21,11 @@ app.disable('x-powered-by');
 app.set('view engine', 'ejs');
 // An absolute path, so views are found no matter which folder the app is started from.
 app.set('views', path.join(__dirname, 'views'));
+
+// Anything on app.locals is available in every template.
+// Money is stored and calculated in whole cents; it's only turned into
+// dollars here, at the last moment, for display.
+app.locals.formatPrice = (cents) => `$${(cents / 100).toFixed(2)}`;
 
 // Files in public/ (CSS, browser JavaScript, images) are sent as they are.
 // This comes before the routes so a request for /css/style.css is answered
@@ -39,7 +44,7 @@ app.use(cookieParser());
 // Works out who is logged in, for every route below.
 app.use(loadUser);
 
-app.use('/', homeRoutes);
+app.use('/', productRoutes);
 app.use('/', authRoutes);
 // Every route in the admin router sits behind requireAdmin, all in one place.
 app.use('/admin', requireAdmin, adminRoutes);
