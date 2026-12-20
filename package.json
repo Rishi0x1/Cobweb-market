@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "seed": "node src/db/seed.js"
+    "seed": "node src/db/seed.js",
+    "bot": "node services/bot/server.js",
+    "bot:install": "cd services/bot && npm install && npx playwright-core install chromium"
   },
   "engines": {
     "node": ">=24"

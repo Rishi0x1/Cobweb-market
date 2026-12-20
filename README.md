@@ -27,6 +27,22 @@ prints the sample logins. To wipe everything and start again:
 npm run seed
 ```
 
+### The admin bot
+
+Some challenges need a victim: a headless browser that visits pages as the
+admin. With Docker it starts on its own. Without Docker, install it once
+(this downloads Chromium, about 150 MB):
+
+```
+npm run bot:install
+```
+
+Then run it in a second terminal, next to `npm run dev`:
+
+```
+npm run bot
+```
+
 ## Run it with Docker
 
 You need Docker with Docker Compose.
@@ -54,6 +70,7 @@ To delete the volume and everything in it, run `docker compose down -v`.
 | `PORT`   | `3000`      | The port the server listens on  |
 | `DB_PATH` | `data/cobweb.db` | Where the SQLite database file is kept |
 | `UPLOADS_DIR` | `uploads` | Where uploaded avatars are kept |
+| `BOT_URL` | `http://127.0.0.1:4000` | Where the app sends the admin bot its jobs |
 | `JWT_SECRET` | generated | The key that signs login tokens. At least 32 characters. If unset, a random one is created on first start and saved in `data/jwt-secret` |
 
 Keep `HOST` at `127.0.0.1` when running with npm. Inside Docker it is set to

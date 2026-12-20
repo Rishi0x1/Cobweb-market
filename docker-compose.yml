@@ -6,6 +6,8 @@ services:
       # can't forward traffic to it.
       HOST: 0.0.0.0
       PORT: 3000
+      # The bot's address on the private lab network.
+      BOT_URL: http://bot:4000
     ports:
       # Publish on the host's loopback address only. Writing "3000:3000" would
       # publish it on every network interface, so anyone on the same Wi-Fi
@@ -16,11 +18,36 @@ services:
     # instead of waiting 10 seconds and killing it.
     init: true
     volumes:
-      # Keeps the database outside the container. Rebuilding replaces the
-      # container and everything inside it, but the volume stays, and so does
-      # your data. `docker compose down -v` deletes it.
+      # Keeps the database and uploads outside the container. Rebuilding
+      # replaces the container and everything inside it, but volumes stay, and
+      # so does your data. `docker compose down -v` deletes them.
       - cobweb-data:/app/data
       - cobweb-uploads:/app/uploads
+    networks:
+      # "default" is how the published port reaches the app from your computer.
+      # "lab" is the private network it shares with the bot.
+      - default
+      - lab
+
+  bot:
+    build: ./services/bot
+    environment:
+      HOST: 0.0.0.0
+      PORT: 4000
+      # The app's name on the lab network. The bot visits nothing else.
+      APP_URL: http://app:3000
+    # No "ports:" section, on purpose. Nothing on your computer, or anywhere
+    # else, can reach the bot. Only containers on the lab network can.
+    init: true
+    networks:
+      - lab
+
+networks:
+  # internal: true means this network has no route to the outside world.
+  # Containers on it can talk to each other, but not to the internet, so even
+  # a browser running players' scripts can't send anything out of the lab.
+  lab:
+    internal: true
 
 volumes:
   cobweb-data:

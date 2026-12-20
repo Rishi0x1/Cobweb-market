@@ -94,4 +94,4 @@ function clearSessionCookie(res) {
   res.clearCookie(SESSION_COOKIE, cookieOptions);
 }
 
-module.exports = { SESSION_COOKIE, verifyToken, setSessionCookie, clearSessionCookie };
+module.exports = { SESSION_COOKIE, signToken, verifyToken, setSessionCookie, clearSessionCookie };

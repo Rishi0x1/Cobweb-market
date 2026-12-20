@@ -1,0 +1,55 @@
+<%- include('partials/header') %>
+
+<h1>Request catcher</h1>
+<p>Any request sent to <code>/catcher/&lt;anything&gt;</code> on this app is recorded here:
+   the method, path, query string, body and a few headers. Use it to receive data your
+   attacks send out. The admin bot can't reach any other site, so this is where stolen
+   data has to go.</p>
+
+<% if (botMessage) { %>
+  <p class="form-success"><%= botMessage %></p>
+<% } %>
+
+<div class="catcher-actions">
+  <form method="post" action="/catcher">
+    <input type="hidden" name="action" value="test-visit">
+    <button type="submit">Send the bot a test visit</button>
+  </form>
+  <form method="post" action="/catcher">
+    <input type="hidden" name="action" value="clear">
+    <button type="submit">Clear the log</button>
+  </form>
+  <a href="/catcher">Reload</a>
+</div>
+
+<% if (entries.length === 0) { %>
+  <p>Nothing caught yet.</p>
+<% } else { %>
+  <ol class="catcher-list">
+    <% for (const entry of entries) { %>
+      <li class="catcher-entry">
+        <p class="catcher-line"><strong><%= entry.method %></strong> <code><%= entry.path %></code>
+           <span class="catcher-time"><%= entry.time %></span></p>
+        <% if (entry.query) { %>
+          <p>Query: <code><%= entry.query %></code></p>
+        <% } %>
+        <% if (entry.body) { %>
+          <p>Body:</p>
+          <pre><%= entry.body %></pre>
+        <% } %>
+        <% if (Object.keys(entry.headers).length > 0) { %>
+          <details>
+            <summary>Headers</summary>
+            <ul>
+              <% for (const [name, value] of Object.entries(entry.headers)) { %>
+                <li><code><%= name %>: <%= value %></code></li>
+              <% } %>
+            </ul>
+          </details>
+        <% } %>
+      </li>
+    <% } %>
+  </ol>
+<% } %>
+
+<%- include('partials/footer') %>

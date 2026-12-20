@@ -1,0 +1,16 @@
+{
+  "name": "cobweb-market-bot",
+  "version": "0.1.0",
+  "description": "A headless browser that plays the admin, so the XSS challenges have a victim.",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
