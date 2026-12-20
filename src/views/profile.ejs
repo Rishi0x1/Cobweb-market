@@ -20,7 +20,7 @@
   <section class="form-card">
     <h2>Avatar</h2>
     <% if (avatarFilename) { %>
-      <img class="avatar" src="/uploads/avatars/<%= avatarFilename %>" alt="Your avatar" width="128" height="128">
+      <img class="avatar" src="/uploads/avatars/<%= encodeURIComponent(avatarFilename) %>" alt="Your avatar" width="128" height="128">
     <% } else { %>
       <p>You don't have an avatar yet.</p>
     <% } %>

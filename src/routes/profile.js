@@ -10,6 +10,8 @@ const multer = require('multer');
 const db = require('../db');
 const { AVATARS_DIR, detectImageType } = require('../uploads');
 const { field, isValidEmail } = require('../utils/validation');
+const { isVulnerable } = require('../middleware/challenges');
+const { sendBotVisit } = require('../bot');
 
 const router = express.Router();
 
@@ -32,6 +34,19 @@ const upload = multer({
     fields: 0,
   },
 });
+
+// A lab guard that stays on in both modes: it removes any folder part from an
+// uploaded file's name, so "../../src/app.js" becomes "app.js" and a file can
+// only ever land inside uploads/avatars. Both kinds of slash are removed,
+// because Windows accepts either. Names starting with a dot are refused too,
+// because they'd be hidden files that the server doesn't serve.
+function keepOnlyFileName(originalName) {
+  const name = originalName.split(/[\\/]/).pop();
+  if (!name || name.startsWith('.') || name.length > 100 || /[\x00-\x1f]/.test(name)) {
+    return null;
+  }
+  return name;
+}
 
 function renderProfile(req, res, { status = 200, errors = [], saved = null, values = {} } = {}) {
   const { avatar_filename: avatarFilename } = findAvatar.get(req.user.id);
@@ -90,29 +105,55 @@ router.post('/avatar', (req, res, next) => {
       return renderProfile(req, res, { status: 400, errors: ['Choose an image to upload.'] });
     }
 
-    // The only check that matters: what the file's own bytes say it is.
-    // req.file.originalname and req.file.mimetype are ignored completely,
-    // because the uploader chooses both.
-    const extension = detectImageType(req.file.buffer);
-    if (!extension) {
-      return renderProfile(req, res, { status: 400, errors: ['Avatars must be PNG or JPEG images.'] });
-    }
+    let filename;
 
-    // A random name we choose ourselves. The uploader's file name never
-    // reaches the disk, so it can't contain "../" to escape the folder,
-    // overwrite another file, or pick an extension like .html.
-    const filename = `${crypto.randomBytes(16).toString('hex')}.${extension}`;
-    // flag 'wx' refuses to overwrite a file, just in case a name ever repeats.
-    fs.writeFileSync(path.join(AVATARS_DIR, filename), req.file.buffer, { flag: 'wx' });
+    if (isVulnerable('upload-avatar')) {
+      // VULNERABLE: the only check is that the uploader's file name contains
+      // ".png" somewhere. The uploader chooses the name, so "avatar.png.html"
+      // passes, and the file's contents are never looked at.
+      if (!req.file.originalname.toLowerCase().includes('.png')) {
+        return renderProfile(req, res, { status: 400, errors: ['Avatars must be .png files.'] });
+      }
+
+      // VULNERABLE: the uploader's own file name is kept, extension and all.
+      // The extension decides the Content-Type the file is served with, so
+      // the uploader decides whether the browser treats it as an image or a page.
+      filename = keepOnlyFileName(req.file.originalname);
+      if (!filename) {
+        return renderProfile(req, res, { status: 400, errors: ['That file name is not allowed.'] });
+      }
+      fs.writeFileSync(path.join(AVATARS_DIR, filename), req.file.buffer);
+    } else {
+      // SECURE: the only check that matters: what the file's own bytes say it
+      // is. req.file.originalname and req.file.mimetype are ignored
+      // completely, because the uploader chooses both.
+      const extension = detectImageType(req.file.buffer);
+      if (!extension) {
+        return renderProfile(req, res, { status: 400, errors: ['Avatars must be PNG or JPEG images.'] });
+      }
+
+      // SECURE: a random name we choose ourselves, with the extension that
+      // matches what the file really is. The uploader's file name never
+      // reaches the disk, so it can't pick an extension like .html or .svg,
+      // overwrite another file, or contain "../" to escape the folder.
+      filename = `${crypto.randomBytes(16).toString('hex')}.${extension}`;
+      // flag 'wx' refuses to overwrite a file, just in case a name ever repeats.
+      fs.writeFileSync(path.join(AVATARS_DIR, filename), req.file.buffer, { flag: 'wx' });
+    }
 
     const { avatar_filename: oldFilename } = findAvatar.get(req.user.id);
     updateAvatar.run(filename, req.user.id);
 
-    if (oldFilename) {
+    if (oldFilename && oldFilename !== filename) {
       // basename() keeps only the last part of the name, so even a bad value
       // in the database can't point this delete outside the avatars folder.
       fs.rmSync(path.join(AVATARS_DIR, path.basename(oldFilename)), { force: true });
     }
+
+    // The admin "reviews" every new avatar by opening the file itself, carrying
+    // the upload-avatar flag in a readable cookie. This happens in both modes.
+    sendBotVisit(`/uploads/avatars/${encodeURIComponent(filename)}`, 'upload-avatar')
+      .catch((botErr) => console.error(botErr));
 
     res.redirect('/profile?saved=avatar');
   });

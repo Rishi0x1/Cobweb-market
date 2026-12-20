@@ -17,6 +17,7 @@ const catcherRoutes = require('./routes/catcher');
 const reportRoutes = require('./routes/report');
 const { UPLOADS_DIR } = require('./uploads');
 const { loadUser, requireLogin, requireAdmin } = require('./middleware/auth');
+const { isVulnerable } = require('./middleware/challenges');
 const { notFound, errorHandler } = require('./middleware/errors');
 
 const app = express();
@@ -39,19 +40,26 @@ app.locals.formatPrice = (cents) => `$${(cents / 100).toFixed(2)}`;
 // here and never reaches the route handlers.
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Uploaded files are served with extra headers, because their contents came
-// from users, not from us.
+// Uploaded files. express.static picks each file's Content-Type from its
+// extension: .png is served as image/png, .html as text/html, .svg as
+// image/svg+xml. That's why the extension of an uploaded file matters so much.
 app.use('/uploads', express.static(UPLOADS_DIR, {
   // Never list a folder's contents.
   index: false,
   setHeaders(res) {
-    // Use the Content-Type we send (decided by the extension we chose) and
-    // never guess one from the file's contents. Without this, some browsers
-    // could "sniff" HTML inside a file and run it as a web page.
+    if (isVulnerable('upload-avatar')) {
+      // VULNERABLE: uploads are served like any other file from our site.
+      // An uploaded HTML or SVG file opens as a normal page on our origin,
+      // so its scripts can read our cookies and act on our pages.
+      return;
+    }
+    // SECURE: use the Content-Type we send and never guess one from the
+    // file's contents. Without this, some browsers could "sniff" HTML inside
+    // a file and run it as a web page.
     res.set('X-Content-Type-Options', 'nosniff');
-    // If a file were ever opened as a page anyway, this allows nothing to load
-    // or run, and sandbox treats it as coming from a separate, unknown site,
-    // so it couldn't touch our cookies or pages.
+    // SECURE: if a file is ever opened as a page anyway, this allows nothing
+    // to load or run, and sandbox treats it as coming from a separate, unknown
+    // site, so it can't touch our cookies or pages.
     res.set('Content-Security-Policy', "default-src 'none'; sandbox");
   },
 }));

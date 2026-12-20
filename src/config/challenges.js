@@ -40,4 +40,11 @@ module.exports = [
     difficulty: 3,
     description: 'Search results can highlight a word for you. The server escapes everything it sends, so how could this go wrong? The admin opens every link reported on the "Report a problem" page.',
   },
+  {
+    id: 'upload-avatar',
+    name: 'Picture perfect',
+    category: 'File upload',
+    difficulty: 3,
+    description: 'Only PNG avatars are allowed, and the admin personally opens every new avatar to check it. How does the shop decide what counts as a PNG?',
+  },
 ];
