@@ -19,4 +19,11 @@ module.exports = [
     difficulty: 1,
     description: 'Your orders are private, or so the shop says. The admin has placed an order too, with a delivery note you were never meant to read.',
   },
+  {
+    id: 'sqli-search',
+    name: 'Search party',
+    category: 'Injection',
+    difficulty: 2,
+    description: 'The shop keeps private notes in its database, in a table no page ever shows. The product search might be able to help you find them.',
+  },
 ];

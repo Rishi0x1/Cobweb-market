@@ -112,6 +112,11 @@ function placeFlags() {
     `UPDATE orders SET delivery_note = delivery_note || ' Gate code: ' || ?
      WHERE user_id = (SELECT id FROM users WHERE role = 'admin')`
   ).run(getFlag('idor-orders'));
+
+  // sqli-search: the flag is in a table that no page ever reads.
+  const insertNote = db.prepare('INSERT INTO secret_notes (title, body) VALUES (?, ?)');
+  insertNote.run('Supplier meeting', 'Ask the silk supplier about bulk prices before the holidays.');
+  insertNote.run('Launch checklist', `Remove test data before launch. Launch flag: ${getFlag('sqli-search')}`);
 }
 
 function seedDatabase() {

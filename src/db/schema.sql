@@ -92,6 +92,15 @@ CREATE TABLE challenges (
   solved_at  TEXT
 );
 
+-- Internal notes for the shop's staff. No page reads this table: the only way
+-- to see it from the website is through the sqli-search challenge.
+CREATE TABLE secret_notes (
+  id         INTEGER PRIMARY KEY,
+  title      TEXT NOT NULL,
+  body       TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Records which user used which coupon on which order.
 -- There is deliberately no UNIQUE (coupon_id, user_id) here: "once per user"
 -- is enforced by the checkout code inside a transaction. A database constraint

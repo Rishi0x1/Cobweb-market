@@ -2,7 +2,9 @@
 
 <h1>Search</h1>
 
-<% if (q === '') { %>
+<% if (errorMessage) { %>
+  <p class="form-error"><%= errorMessage %></p>
+<% } else if (q === '') { %>
   <p>Type something in the search box to find products.</p>
 <% } else if (results.length === 0) { %>
   <p>No products match <strong><%= q %></strong>.</p>

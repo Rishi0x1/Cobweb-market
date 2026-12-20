@@ -12,7 +12,7 @@
     <%# GET, so a search has its own URL that can be bookmarked or shared. %>
     <form class="search-form" method="get" action="/search" role="search">
       <input type="search" name="q" placeholder="Search products" aria-label="Search products"
-             maxlength="100" value="<%= locals.q || '' %>">
+             maxlength="200" value="<%= locals.q || '' %>">
       <button type="submit">Search</button>
     </form>
     <nav class="nav">

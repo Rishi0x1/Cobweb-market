@@ -1,6 +1,7 @@
 const express = require('express');
 
 const db = require('../db');
+const readonlyDb = require('../db/readonly');
 const { requireLogin } = require('../middleware/auth');
 const { parseId } = require('../utils/validation');
 const { isVulnerable, getFlag } = require('../middleware/challenges');
@@ -20,9 +21,9 @@ const insertReview = db.prepare(
   'INSERT INTO reviews (product_id, user_id, rating, body) VALUES (?, ?, ?, ?)'
 );
 
-// The ? placeholders are sent to SQLite separately from the SQL text. SQLite
-// reads the SQL first and fixes what it means; the search text arrives later
-// as plain data, so nothing in it can change the query.
+// SECURE: the ? placeholders are sent to SQLite separately from the SQL text.
+// SQLite reads the SQL first and fixes what it means; the search text arrives
+// later as plain data, so nothing in it can change the query.
 // '\\' in a JavaScript string is one backslash, so SQLite sees ESCAPE '\'.
 const searchProducts = db.prepare(
   `SELECT id, name, description, price_cents
@@ -31,7 +32,20 @@ const searchProducts = db.prepare(
    ORDER BY name`
 );
 
-const MAX_QUERY_LENGTH = 100;
+// VULNERABLE: builds the SQL text by pasting the search term into it. Whatever
+// the user types becomes part of the SQL itself, so a quote in the search
+// ends the string early and everything after it is read as SQL.
+// It runs on the read-only connection, so even a successful injection can
+// only read (see src/db/readonly.js).
+function searchProductsUnsafely(q) {
+  const sql = `SELECT id, name, description, price_cents
+    FROM products
+    WHERE name LIKE '%${q}%' OR description LIKE '%${q}%'
+    ORDER BY name`;
+  return readonlyDb.prepare(sql).all();
+}
+
+const MAX_QUERY_LENGTH = 200;
 const MAX_REVIEW_LENGTH = 1000;
 
 // In LIKE, % means "any text" and _ means "any one character". Putting a
@@ -132,12 +146,33 @@ router.get('/search', (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, MAX_QUERY_LENGTH) : '';
 
   let results = [];
+  let errorMessage = null;
+
   if (q !== '') {
-    const pattern = `%${escapeLike(q)}%`;
-    results = searchProducts.all(pattern, pattern);
+    if (isVulnerable('sqli-search')) {
+      try {
+        // VULNERABLE: the search term is pasted into the SQL text.
+        results = searchProductsUnsafely(q);
+      } catch (err) {
+        // VULNERABLE: the database's own error message is shown on the page.
+        // It tells an attacker exactly how their input broke the query,
+        // which turns guessing into a step-by-step guide.
+        errorMessage = `Database error: ${err.message}`;
+      }
+    } else {
+      try {
+        // SECURE: the search term is a parameter, never part of the SQL.
+        const pattern = `%${escapeLike(q)}%`;
+        results = searchProducts.all(pattern, pattern);
+      } catch (err) {
+        // SECURE: the details go to the server log; the visitor learns nothing.
+        console.error(err);
+        errorMessage = 'Search is not working right now. Please try again.';
+      }
+    }
   }
 
-  res.render('products/search', { title: 'Search', q, results });
+  res.render('products/search', { title: 'Search', q, results, errorMessage });
 });
 
 module.exports = router;
