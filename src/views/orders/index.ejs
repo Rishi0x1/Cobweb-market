@@ -10,28 +10,35 @@
 <% } %>
 
 <% if (orders.length === 0) { %>
-  <p>You haven't placed any orders yet.</p>
+  <div class="empty-state">
+    <img src="/images/empty-cart.svg" alt="" width="400" height="400">
+    <h2>No orders yet</h2>
+    <p>When you place an order, it shows up here with everything you bought.</p>
+    <a class="button" href="/">Start shopping</a>
+  </div>
 <% } else { %>
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th>Order</th>
-        <th>Date</th>
-        <th>Items</th>
-        <th>Total</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% for (const order of orders) { %>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
         <tr>
-          <td><a href="/orders/<%= order.id %>">#<%= order.id %></a></td>
-          <td><%= order.created_at.slice(0, 10) %></td>
-          <td><%= order.item_count %></td>
-          <td><%= formatPrice(order.total_cents) %></td>
+          <th>Order</th>
+          <th>Date</th>
+          <th class="number">Items</th>
+          <th class="number">Total</th>
         </tr>
-      <% } %>
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        <% for (const order of orders) { %>
+          <tr>
+            <td><a href="/orders/<%= order.id %>"><strong>Order #<%= order.id %></strong></a></td>
+            <td><%= order.created_at.slice(0, 10) %></td>
+            <td class="number"><%= order.item_count %></td>
+            <td class="number"><strong><%= formatPrice(order.total_cents) %></strong></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
 <% } %>
 
 <%- include('../partials/footer') %>

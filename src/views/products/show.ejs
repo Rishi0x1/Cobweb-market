@@ -1,90 +1,130 @@
 <%- include('../partials/header') %>
 
-<p><a href="/">&larr; Back to the shop</a></p>
+<a class="back-link" href="/">&larr; Back to the shop</a>
 
 <article class="product-detail">
-  <h1><%= product.name %></h1>
-  <p class="product-price"><%= formatPrice(product.price_cents) %></p>
-  <p><%= product.description %></p>
+  <div class="product-detail-image <%= tileClass(product.id) %>">
+    <img src="<%= productImage(product.id) %>" alt="<%= product.name %>" width="400" height="400">
+  </div>
 
-  <% if (locals.user) { %>
-    <%# Only the product and how many. The price is never sent from the browser. %>
-    <form class="inline-form" method="post" action="/cart/items">
-      <input type="hidden" name="product_id" value="<%= product.id %>">
-      <label for="quantity">Quantity</label>
-      <input id="quantity" name="quantity" type="number" min="1" max="99" value="1">
-      <button type="submit">Add to cart</button>
-    </form>
-  <% } else { %>
-    <p><a href="/login">Log in</a> to buy this.</p>
-  <% } %>
+  <div>
+    <h1><%= product.name %></h1>
+    <p class="rating">
+      <% if (average === null) { %>
+        <span>No reviews yet</span>
+      <% } else { %>
+        <span class="stars" aria-hidden="true"><%= starText(average) %></span>
+        <a href="#reviews"><%= average.toFixed(1) %> from <%= reviews.length %> <%= reviews.length === 1 ? 'review' : 'reviews' %></a>
+      <% } %>
+    </p>
+    <p class="product-price"><%= formatPrice(product.price_cents) %></p>
+    <p class="product-description"><%= product.description %></p>
+    <p class="stock">In stock, ready to ship</p>
+
+    <% if (locals.user) { %>
+      <%# Only the product and how many. The price is never sent from the browser. %>
+      <form class="buy-box" method="post" action="/cart/items">
+        <input type="hidden" name="product_id" value="<%= product.id %>">
+        <div>
+          <label for="quantity">Quantity</label>
+          <input id="quantity" name="quantity" type="number" min="1" max="99" value="1">
+        </div>
+        <button type="submit">Add to cart</button>
+      </form>
+    <% } else { %>
+      <div class="buy-box">
+        <p class="muted flush"><a href="/login">Log in</a> or <a href="/signup">create an account</a> to buy this.</p>
+      </div>
+    <% } %>
+
+    <ul class="promises">
+      <li>Free delivery on orders over $50</li>
+      <li>Returns accepted for 30 days</li>
+    </ul>
+  </div>
 </article>
 
 <section id="reviews" class="reviews">
-  <h2>Reviews</h2>
+  <div>
+    <h2>Customer reviews</h2>
+    <div class="review-summary">
+      <% if (average === null) { %>
+        <p>No reviews yet. Be the first to say what you think.</p>
+      <% } else { %>
+        <p class="review-average"><%= average.toFixed(1) %></p>
+        <p><span class="stars" aria-label="<%= average.toFixed(1) %> out of 5"><%= starText(average) %></span></p>
+        <p class="muted flush">From <%= reviews.length %> <%= reviews.length === 1 ? 'review' : 'reviews' %></p>
+      <% } %>
+    </div>
+  </div>
 
-  <% if (notice) { %>
-    <p class="form-success"><%= notice %></p>
-  <% } %>
-
-  <% if (average === null) { %>
-    <p>No reviews yet.</p>
-  <% } else { %>
-    <p>Average rating: <strong><%= average.toFixed(1) %></strong> out of 5
-       from <%= reviews.length %> <%= reviews.length === 1 ? 'review' : 'reviews' %>.</p>
-  <% } %>
-
-  <ul class="review-list">
-    <% for (const review of reviews) { %>
-      <li class="review">
-        <p class="review-meta">
-          <span class="stars" aria-label="<%= review.rating %> out of 5"><%= '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating) %></span>
-          <strong><%= review.username %></strong>
-          <span class="review-date"><%= review.created_at.slice(0, 10) %></span>
-        </p>
-        <% if (rawReviewHtml) { %>
-          <%# VULNERABLE: the raw output tag (percent and minus sign) copies the
-              review into the page exactly as typed. The browser reads any tags
-              in it as real HTML, so a review can add elements and run scripts
-              in every visitor's browser. %>
-          <div class="review-body"><%- review.body %></div>
-        <% } else { %>
-          <%# SECURE: the escaping output tag (percent and equals sign) turns
-              < > & " ' into HTML entities, so whatever a reviewer typed is shown
-              as text and can never become tags or scripts. %>
-          <p class="review-body"><%= review.body %></p>
-        <% } %>
-      </li>
-    <% } %>
-  </ul>
-
-  <% if (locals.user) { %>
-    <h3>Write a review</h3>
-
-    <% if (errors.length > 0) { %>
-      <ul class="form-error">
-        <% for (const error of errors) { %>
-          <li><%= error %></li>
-        <% } %>
-      </ul>
+  <div>
+    <% if (notice) { %>
+      <p class="form-success"><%= notice %></p>
     <% } %>
 
-    <form class="review-form" method="post" action="/products/<%= product.id %>/reviews">
-      <label for="rating">Rating</label>
-      <select id="rating" name="rating" required>
-        <% for (let stars = 5; stars >= 1; stars--) { %>
-          <option value="<%= stars %>" <%= String(stars) === values.rating ? 'selected' : '' %>><%= stars %> out of 5</option>
+    <ul class="review-list">
+      <% for (const review of reviews) { %>
+        <li class="review">
+          <%# The avatar is the first letter of the username, on a tile picked
+              from the letter, so each reviewer keeps the same colour. %>
+          <span class="review-avatar tile-<%= review.username.charCodeAt(0) % 5 %>" aria-hidden="true"><%= review.username.charAt(0) %></span>
+          <p class="review-meta">
+            <strong><%= review.username %></strong>
+            <span class="stars" aria-label="<%= review.rating %> out of 5"><%= '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating) %></span>
+            <span class="review-date"><%= review.created_at.slice(0, 10) %></span>
+          </p>
+          <% if (rawReviewHtml) { %>
+            <%# VULNERABLE: the raw output tag (percent and minus sign) copies the
+                review into the page exactly as typed. The browser reads any tags
+                in it as real HTML, so a review can add elements and run scripts
+                in every visitor's browser. %>
+            <div class="review-body"><%- review.body %></div>
+          <% } else { %>
+            <%# SECURE: the escaping output tag (percent and equals sign) turns
+                < > & " ' into HTML entities, so whatever a reviewer typed is shown
+                as text and can never become tags or scripts. %>
+            <p class="review-body"><%= review.body %></p>
+          <% } %>
+        </li>
+      <% } %>
+    </ul>
+
+    <% if (locals.user) { %>
+      <form class="review-form stack-form" method="post" action="/products/<%= product.id %>/reviews">
+        <h3>Write a review</h3>
+
+        <% if (errors.length > 0) { %>
+          <ul class="form-error">
+            <% for (const error of errors) { %>
+              <li><%= error %></li>
+            <% } %>
+          </ul>
         <% } %>
-      </select>
 
-      <label for="body">Your review</label>
-      <textarea id="body" name="body" rows="4" maxlength="1000" required><%= values.body || '' %></textarea>
+        <label for="rating">Rating</label>
+        <select id="rating" name="rating" required>
+          <% for (let stars = 5; stars >= 1; stars--) { %>
+            <option value="<%= stars %>" <%= String(stars) === values.rating ? 'selected' : '' %>><%= '★'.repeat(stars) %> <%= stars %> out of 5</option>
+          <% } %>
+        </select>
 
-      <button type="submit">Post review</button>
-    </form>
-  <% } else { %>
-    <p><a href="/login">Log in</a> to write a review.</p>
-  <% } %>
+        <label for="body">Your review</label>
+        <textarea id="body" name="body" rows="4" maxlength="1000" required><%= values.body || '' %></textarea>
+
+        <button type="submit">Post review</button>
+      </form>
+    <% } else { %>
+      <p><a href="/login">Log in</a> to write a review.</p>
+    <% } %>
+  </div>
 </section>
+
+<% if (suggestions.length > 0) { %>
+  <div class="section-heading">
+    <h2>You might also like</h2>
+  </div>
+  <%- include('../partials/product-grid', { products: suggestions }) %>
+<% } %>
 
 <%- include('../partials/footer') %>

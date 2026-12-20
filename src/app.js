@@ -2,6 +2,7 @@
 // Keeping that in server.js means tests or scripts can load the app
 // without opening a network port.
 
+const fs = require('node:fs');
 const path = require('node:path');
 const express = require('express');
 const cookieParser = require('cookie-parser');
@@ -19,6 +20,7 @@ const settingsRoutes = require('./routes/settings');
 const { UPLOADS_DIR } = require('./uploads');
 const { loadUser, requireLogin, requireAdmin } = require('./middleware/auth');
 const { isVulnerable } = require('./middleware/challenges');
+const { cartCount } = require('./middleware/cart-count');
 const { notFound, errorHandler } = require('./middleware/errors');
 
 const app = express();
@@ -35,6 +37,30 @@ app.set('views', path.join(__dirname, 'views'));
 // Money is stored and calculated in whole cents; it's only turned into
 // dollars here, at the last moment, for display.
 app.locals.formatPrice = (cents) => `$${(cents / 100).toFixed(2)}`;
+
+// Product pictures are named after the product's id: /images/products/3.svg.
+// The list of files is read once at startup. Anything without a picture,
+// such as a row added to the search results through SQL injection, gets the
+// placeholder instead of a broken image.
+const PRODUCT_IMAGES = new Set(
+  fs.readdirSync(path.join(__dirname, 'public', 'images', 'products'))
+    .map((file) => path.basename(file, '.svg')),
+);
+app.locals.productImage = (id) => (
+  /^[0-9]+$/.test(String(id)) && PRODUCT_IMAGES.has(String(id))
+    ? `/images/products/${id}.svg`
+    : '/images/products/placeholder.svg'
+);
+
+// Each product picture sits on one of five pastel tiles, chosen from its id,
+// so neighbouring cards look different. Non-numeric ids get the first tile.
+app.locals.tileClass = (id) => `tile-${(Number.parseInt(id, 10) || 0) % 5}`;
+
+// The stars for a rating, rounded to the nearest whole star.
+app.locals.starText = (rating) => {
+  const full = Math.round(Number(rating) || 0);
+  return '★'.repeat(full) + '☆'.repeat(5 - full);
+};
 
 // Files in public/ (CSS, browser JavaScript, images) are sent as they are.
 // This comes before the routes so a request for /css/style.css is answered
@@ -76,6 +102,10 @@ app.use(cookieParser());
 
 // Works out who is logged in, for every route below.
 app.use(loadUser);
+
+// The number on the cart badge in the header. Runs after loadUser, because it
+// needs to know whose cart to count.
+app.use(cartCount);
 
 app.use('/', productRoutes);
 app.use('/', authRoutes);

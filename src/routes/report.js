@@ -20,24 +20,40 @@ const RESULT_MESSAGES = {
   refused: 'The admin could not open that link.',
 };
 
+// Any made-up origin works here: it only lets new URL() read a bare path.
+const PLACEHOLDER_ORIGIN = 'http://cobweb.invalid';
+
 // Turns what the visitor pasted into a path on this site, or null.
-// Accepts both a full link (http://127.0.0.1:3000/search?q=silk) and a path
-// (/search?q=silk). Only the path, query and fragment are kept, because the
-// bot reaches the app at a different address inside Docker (http://app:3000).
-function toOwnPath(link, req) {
-  const ownOrigin = `${req.protocol}://${req.get('host')}`;
+// Accepts a full link (http://127.0.0.1:3000/search?q=silk) or just a path
+// (/search?q=silk), and keeps only the path, query and fragment.
+//
+// The host part of a full link is thrown away rather than compared with ours.
+// Comparing used to break in Codespaces: the browser sees
+// https://<name>-3000.app.github.dev, but the app sits behind GitHub's proxy
+// and sees plain http, so every pasted link looked like a different site.
+// Dropping the host is just as safe, because the bot always adds the app's
+// own origin to the path, so a link to another site simply becomes the same
+// path on this site.
+function toOwnPath(link) {
   let url;
   try {
-    // new URL() resolves the link the way a browser would, so tricks such as
-    // //other.example or https://other.example end up with a different origin.
-    url = new URL(link, ownOrigin);
+    url = new URL(link, PLACEHOLDER_ORIGIN);
   } catch {
     return null;
   }
-  if (url.origin !== ownOrigin) {
+  // Only web links. This turns away javascript:, data: and file: links,
+  // whose "path" isn't a page on any site.
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     return null;
   }
-  return url.pathname + url.search + url.hash;
+  const path = url.pathname + url.search + url.hash;
+  // A path that starts with // (from a link such as http://x//other.example)
+  // would be read as a link to another host. The bot refuses those too; this
+  // check just gives the visitor a clear message instead.
+  if (new URL(path, PLACEHOLDER_ORIGIN).origin !== PLACEHOLDER_ORIGIN) {
+    return null;
+  }
+  return path;
 }
 
 function renderReport(res, { status = 200, error = null, message = null, value = '' } = {}) {
@@ -50,7 +66,7 @@ router.get('/report', (req, res) => {
 
 router.post('/report', async (req, res) => {
   const link = field(req.body, 'url').slice(0, MAX_LINK_LENGTH);
-  const path = link === '' ? null : toOwnPath(link, req);
+  const path = link === '' ? null : toOwnPath(link);
 
   if (!path) {
     return renderReport(res, {

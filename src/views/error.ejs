@@ -1,7 +1,10 @@
 <%- include('partials/header') %>
 
-<h1><%= title %></h1>
-<p><%= message %></p>
-<p><a href="/">Back to the home page</a></p>
+<div class="empty-state">
+  <img src="/images/not-found.svg" alt="" width="400" height="400">
+  <h1><%= title %></h1>
+  <p><%= message %></p>
+  <a class="button" href="/">Back to the shop</a>
+</div>
 
 <%- include('partials/footer') %>

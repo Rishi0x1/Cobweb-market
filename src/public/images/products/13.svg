@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Funnel-web pour-over coffee filter">
+<g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="200" cy="205" r="160" fill="#FFFFFF" opacity="0.55"/><ellipse cx="200" cy="362" rx="110" ry="14" fill="#2D1838" opacity="0.12"/>
+<path d="M270 274Q318 274 318 304Q318 334 270 334" fill="none" stroke="#2D1838" stroke-width="12"/>
+<path d="M270 274Q318 274 318 304Q318 334 270 334" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+<rect x="128" y="250" width="146" height="104" rx="20" fill="#FFFFFF" stroke="#2D1838" stroke-width="6"/>
+<rect x="140" y="262" width="122" height="22" rx="8" fill="#6B3F2A"/>
+<path d="M104 140H296L230 248H170Z" fill="#DCD6EA" stroke="#2D1838" stroke-width="6"/>
+<path d="M200 248L130 146M200 248L166 146M200 248L200 146M200 248L234 146M200 248L270 146" stroke="#6B4C8A" stroke-width="2.5" opacity="0.7"/>
+<path d="M136 166Q200 190 264 166M156 194Q200 212 244 194M176 222Q200 234 224 222" fill="none" stroke="#6B4C8A" stroke-width="2.5" opacity="0.7"/>
+<rect x="96" y="128" width="208" height="20" rx="8" fill="#FFB627" stroke="#2D1838" stroke-width="6"/>
+<path d="M200 250V262" stroke="#6B3F2A" stroke-width="6"/>
+<path d="M170 110Q160 90 172 72M200 104Q190 82 202 62M230 110Q220 90 232 72" fill="none" stroke="#6B4C8A" stroke-width="5" opacity="0.5"/>
+</g>
+</svg>

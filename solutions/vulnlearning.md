@@ -802,6 +802,15 @@ A detail that trips people up: `<script>` tags inserted with `innerHTML`
    arrive on `/catcher`.
 4. Open **Report a problem** and paste the whole link. The admin bot opens it
    with the `xss-dom` flag in its readable cookie.
+
+   The report page keeps only the path, query and fragment of whatever you
+   paste, and the bot always opens that path on the shop's own address. So a
+   full link (`http://127.0.0.1:3000/search?...`, or your Codespace's
+   `https://...app.github.dev/search?...`) and a bare path (`/search?...`) both
+   work, and a link to another site just becomes the same path on this one.
+   The page doesn't compare the link's host with its own, because in a
+   Codespace the app sits behind GitHub's proxy and sees `http` while your
+   browser shows `https`, so the two would never match.
 5. A few seconds later `/catcher` shows `c=flag%3DCOBWEB%7B...%7D` from
    HeadlessChrome. Decode it and submit the flag.
 

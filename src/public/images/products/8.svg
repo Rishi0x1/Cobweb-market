@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Silk thread hammock">
+<g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="200" cy="205" r="160" fill="#FFFFFF" opacity="0.55"/>
+<ellipse cx="200" cy="345" rx="170" ry="24" fill="#2F7D5B" opacity="0.35"/>
+<circle cx="320" cy="80" r="30" fill="#FFB627" stroke="#2D1838" stroke-width="6"/>
+<rect x="56" y="110" width="24" height="236" rx="6" fill="#C98B4E" stroke="#2D1838" stroke-width="6"/>
+<rect x="320" y="110" width="24" height="236" rx="6" fill="#C98B4E" stroke="#2D1838" stroke-width="6"/>
+<path d="M68 130L122 196M68 130L130 186M332 130L278 196M332 130L270 186" stroke="#2D1838" stroke-width="4"/>
+<path d="M116 190Q200 318 284 190Q200 252 116 190Z" fill="#CFC2EC" stroke="#2D1838" stroke-width="6"/>
+<path d="M140 214Q200 260 260 214M150 234Q200 276 250 234M172 260Q200 280 228 260" fill="none" stroke="#FFFFFF" stroke-width="5"/>
+<path d="M160 200L176 272M200 212L200 290M240 200L224 272" stroke="#6B4C8A" stroke-width="3" opacity="0.6"/>
+<circle cx="116" cy="190" r="8" fill="#9FD8F0" stroke="#2D1838" stroke-width="2.5"/><circle cx="113.2" cy="187.2" r="2.4" fill="#FFFFFF" stroke="none"/><circle cx="284" cy="190" r="8" fill="#9FD8F0" stroke="#2D1838" stroke-width="2.5"/><circle cx="281.2" cy="187.2" r="2.4" fill="#FFFFFF" stroke="none"/>
+</g>
+</svg>

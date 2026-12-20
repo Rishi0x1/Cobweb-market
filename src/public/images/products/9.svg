@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Midnight lantern">
+<g stroke-linecap="round" stroke-linejoin="round">
+<defs><radialGradient id="glow9"><stop offset="0" stop-color="#FFB627" stop-opacity="0.75"/><stop offset="1" stop-color="#FFB627" stop-opacity="0"/></radialGradient></defs>
+<circle cx="200" cy="225" r="175" fill="url(#glow9)"/>
+<path d="M70 70Q72 78 80 80Q72 82 70 90Q68 82 60 80Q68 78 70 70Z" fill="#FFFFFF" stroke="#2D1838" stroke-width="2.5"/><path d="M330 48Q332.4 57.6 342 60Q332.4 62.4 330 72Q327.6 62.4 318 60Q327.6 57.6 330 48Z" fill="#FFFFFF" stroke="#2D1838" stroke-width="2.5"/><path d="M345 162Q346.6 168.4 353 170Q346.6 171.6 345 178Q343.4 171.6 337 170Q343.4 168.4 345 162Z" fill="#FFFFFF" stroke="#2D1838" stroke-width="2.5"/>
+<path d="M155 120Q155 50 200 50Q245 50 245 120" fill="none" stroke="#2D1838" stroke-width="8"/>
+<path d="M140 140L160 110H240L260 140Z" fill="#6B4C8A" stroke="#2D1838" stroke-width="6"/>
+<rect x="140" y="140" width="120" height="160" rx="22" fill="#FFE7A8" stroke="#2D1838" stroke-width="6"/>
+<path d="M200 182C200 182 232 214 232 240A32 32 0 0 1 168 240C168 214 200 182 200 182Z" fill="#FFB627" stroke="#2D1838" stroke-width="4"/>
+<path d="M200 210C200 210 214 226 214 240A14 14 0 0 1 186 240C186 226 200 210 200 210Z" fill="#E0445B"/>
+<path d="M170 142V298M230 142V298" stroke="#2D1838" stroke-width="4" opacity="0.5"/>
+<rect x="128" y="298" width="144" height="32" rx="10" fill="#6B4C8A" stroke="#2D1838" stroke-width="6"/>
+</g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="A puzzled spider hanging from a thread">
+<g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="200" cy="205" r="160" fill="#FFFFFF" opacity="0.55"/>
+<path d="M200 0V190" stroke="#2D1838" stroke-width="3"/>
+<g transform="rotate(180 200 236)"><path d="M200 236Q132.4 161.6 111.6 183M200 236Q267.6 161.6 288.4 183M200 236Q122.3 195.4 98.3 227.2M200 236Q277.7 195.4 301.7 227.2M200 236Q125.6 225.9 102.8 266.9M200 236Q274.4 225.9 297.2 266.9M200 236Q142.5 256.3 124.9 306.7M200 236Q257.5 256.3 275.1 306.7" fill="none" stroke="#2D1838" stroke-width="10.4"/><circle cx="200" cy="236" r="44.2" fill="#2D1838"/><circle cx="184.4" cy="228.2" r="13" fill="#FFFFFF"/><circle cx="215.6" cy="228.2" r="13" fill="#FFFFFF"/><circle cx="187" cy="230.8" r="6.2" fill="#2D1838"/><circle cx="218.2" cy="230.8" r="6.2" fill="#2D1838"/></g>
+<path d="M286 120Q286 96 306 96Q326 96 326 116Q326 132 306 138V152" fill="none" stroke="#6B4C8A" stroke-width="9"/>
+<circle cx="306" cy="172" r="6" fill="#6B4C8A"/>
+<circle cx="130" cy="120" r="9" fill="#9FD8F0" stroke="#2D1838" stroke-width="2.5"/><circle cx="126.9" cy="116.9" r="2.7" fill="#FFFFFF" stroke="none"/><circle cx="100" cy="300" r="7" fill="#9FD8F0" stroke="#2D1838" stroke-width="2.5"/><circle cx="97.6" cy="297.6" r="2.1" fill="#FFFFFF" stroke="none"/>
+</g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Jumping spider desk lamp">
+<g stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="200" cy="360" rx="120" ry="14" fill="#2D1838" opacity="0.12"/>
+<path d="M150 112L95 300L232 330Z" fill="#FFB627" opacity="0.22"/>
+<path d="M250 112L305 300L168 330Z" fill="#FFB627" opacity="0.22"/>
+<rect x="120" y="330" width="160" height="26" rx="13" fill="#6B4C8A" stroke="#2D1838" stroke-width="6"/>
+<path d="M200 330V250L236 196" fill="none" stroke="#2D1838" stroke-width="16"/>
+<path d="M200 330V250L236 196" fill="none" stroke="#8E6FB0" stroke-width="7"/>
+<circle cx="200" cy="250" r="12" fill="#FFB627" stroke="#2D1838" stroke-width="6"/>
+<path d="M108 160C108 92 292 92 292 160C292 200 260 214 200 214C140 214 108 200 108 160Z" fill="#2D1838" stroke="#2D1838" stroke-width="6"/>
+<path d="M128 112Q140 96 156 104M244 104Q260 96 272 112" fill="none" stroke="#8E6FB0" stroke-width="6"/>
+<circle cx="160" cy="160" r="36" fill="#FFE7A8" stroke="#FFB627" stroke-width="8"/>
+<circle cx="240" cy="160" r="36" fill="#FFE7A8" stroke="#FFB627" stroke-width="8"/>
+<circle cx="150" cy="150" r="10" fill="#FFFFFF"/><circle cx="230" cy="150" r="10" fill="#FFFFFF"/>
+<circle cx="126" cy="196" r="8" fill="#8E6FB0"/><circle cx="274" cy="196" r="8" fill="#8E6FB0"/>
+</g>
+</svg>

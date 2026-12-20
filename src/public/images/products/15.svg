@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Widow's peak hat">
+<g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="200" cy="205" r="160" fill="#FFFFFF" opacity="0.55"/>
+<path d="M300 330V372" stroke="#2D1838" stroke-width="2.5"/>
+<path d="M300 380Q285.7 364.3 281.3 368.8M300 380Q314.3 364.3 318.7 368.8M300 380Q283.6 371.4 278.5 378.1M300 380Q316.4 371.4 321.5 378.1M300 380Q284.3 377.9 279.4 386.5M300 380Q315.7 377.9 320.6 386.5M300 380Q287.8 384.3 284.1 395M300 380Q312.2 384.3 315.9 395" fill="none" stroke="#2D1838" stroke-width="2.2"/><circle cx="300" cy="380" r="9.4" fill="#2D1838"/><circle cx="296.7" cy="378.4" r="2.8" fill="#FFFFFF"/><circle cx="303.3" cy="378.4" r="2.8" fill="#FFFFFF"/><circle cx="297.3" cy="378.9" r="1.3" fill="#2D1838"/><circle cx="303.9" cy="378.9" r="1.3" fill="#2D1838"/>
+<ellipse cx="200" cy="304" rx="160" ry="36" fill="#2D1838" stroke="#2D1838" stroke-width="6"/>
+<ellipse cx="200" cy="298" rx="150" ry="28" fill="#6B4C8A" opacity="0.55"/>
+<path d="M138 296Q156 184 208 92Q232 58 256 84Q238 108 244 140Q256 220 266 296Z" fill="#2D1838" stroke="#2D1838" stroke-width="6"/>
+<path d="M200 120Q170 190 160 270" fill="none" stroke="#8E6FB0" stroke-width="6" opacity="0.8"/>
+<path d="M144 256Q204 272 262 256L266 292Q204 306 138 292Z" fill="#FFB627" stroke="#2D1838" stroke-width="6"/>
+<rect x="188" y="258" width="34" height="34" rx="6" fill="none" stroke="#2D1838" stroke-width="5"/>
+<path d="M100 106Q102.8 117.2 114 120Q102.8 122.8 100 134Q97.2 122.8 86 120Q97.2 117.2 100 106Z" fill="#FFB627" stroke="#2D1838" stroke-width="2.5"/><path d="M320 140Q322 148 330 150Q322 152 320 160Q318 152 310 150Q318 148 320 140Z" fill="#9FD8F0" stroke="#2D1838" stroke-width="2.5"/>
+</g>
+</svg>

@@ -1,11 +1,13 @@
 <%- include('partials/header') %>
 
-<h1>Vault</h1>
-<p>Your token's signature checked out.</p>
+<div class="page-narrow">
+  <h1>Vault</h1>
+  <p class="lead">Your token's signature checked out.</p>
 
-<section class="form-card">
-  <h2>Vault contents</h2>
-  <p>The vault code is <code><%= flag %></code>.</p>
-</section>
+  <section class="form-card">
+    <h2>Vault contents</h2>
+    <p class="flush">The vault code is <code><%= flag %></code>.</p>
+  </section>
+</div>
 
 <%- include('partials/footer') %>

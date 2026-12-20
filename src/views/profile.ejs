@@ -22,18 +22,21 @@
     <% if (avatarFilename) { %>
       <img class="avatar" src="/uploads/avatars/<%= encodeURIComponent(avatarFilename) %>" alt="Your avatar" width="128" height="128">
     <% } else { %>
-      <p>You don't have an avatar yet.</p>
+      <span class="avatar avatar-initial tile-<%= locals.user.username.charCodeAt(0) % 5 %>" aria-hidden="true"><%= locals.user.username.charAt(0) %></span>
+      <p class="muted">You don't have an avatar yet.</p>
     <% } %>
 
     <%# multipart/form-data is the encoding browsers use to send files.
         accept only filters the file picker; the server checks the real file type. %>
-    <form method="post" action="/profile/avatar" enctype="multipart/form-data">
+    <form class="stack-form" method="post" action="/profile/avatar" enctype="multipart/form-data">
       <label for="avatar">Upload a PNG or JPEG, up to 1 MB</label>
       <input id="avatar" name="avatar" type="file" accept="image/png,image/jpeg" required>
       <button type="submit">Upload avatar</button>
     </form>
 
-    <form method="post" action="/profile/avatar-url">
+    <hr class="form-divider">
+
+    <form class="stack-form" method="post" action="/profile/avatar-url">
       <label for="avatar-url">Or import one from a link</label>
       <input id="avatar-url" name="url" type="text" maxlength="2000"
              placeholder="<%= exampleImageUrl %>" value="<%= values.url || '' %>" required>
@@ -54,7 +57,7 @@
     <h2>Account</h2>
     <p>Username: <strong><%= locals.user.username %></strong></p>
 
-    <form method="post" action="/profile/email">
+    <form class="stack-form" method="post" action="/profile/email">
       <label for="email">Email</label>
       <input id="email" name="email" type="email" autocomplete="email"
              value="<%= values.email || locals.user.email %>" required>

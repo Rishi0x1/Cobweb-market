@@ -1,12 +1,14 @@
 <%- include('partials/header') %>
 
-<h1>Admin panel</h1>
-<p>Only admins can see this page.</p>
+<div class="page-narrow">
+  <h1>Admin panel</h1>
+  <p class="lead">Only admins can see this page.</p>
 
-<section class="form-card">
-  <h2>Staff notice</h2>
-  <p>The launch code for the admin panel is <code><%= flag %></code>.</p>
-  <p>Even more sensitive items are kept in the <a href="/admin/vault">vault</a>.</p>
-</section>
+  <section class="form-card">
+    <h2>Staff notice</h2>
+    <p>The launch code for the admin panel is <code><%= flag %></code>.</p>
+    <p class="flush">Even more sensitive items are kept in the <a href="/admin/vault">vault</a>.</p>
+  </section>
+</div>
 
 <%- include('partials/footer') %>

@@ -1,22 +1,24 @@
 <%- include('partials/header') %>
 
-<section class="form-card">
-  <h1>Report a problem</h1>
-  <p>Seen something wrong on a page? Paste its link and the shop admin will take a look.</p>
+<div class="auth-page">
+  <section class="form-card">
+    <h1>Report a problem</h1>
+    <p class="muted">Seen something wrong on a page? Paste its link and the shop admin will take a look.</p>
 
-  <% if (error) { %>
-    <p class="form-error"><%= error %></p>
-  <% } %>
-  <% if (message) { %>
-    <p class="form-success"><%= message %></p>
-  <% } %>
+    <% if (error) { %>
+      <p class="form-error"><%= error %></p>
+    <% } %>
+    <% if (message) { %>
+      <p class="form-success"><%= message %></p>
+    <% } %>
 
-  <form method="post" action="/report">
-    <label for="url">Link to the page</label>
-    <input id="url" name="url" type="text" maxlength="2000" placeholder="/search?q=silk"
-           value="<%= value %>" required>
-    <button type="submit">Send to the admin</button>
-  </form>
-</section>
+    <form class="stack-form" method="post" action="/report">
+      <label for="url">Link to the page</label>
+      <input id="url" name="url" type="text" maxlength="2000" placeholder="/search?q=silk"
+             value="<%= value %>" required>
+      <button class="button-block" type="submit">Send to the admin</button>
+    </form>
+  </section>
+</div>
 
 <%- include('partials/footer') %>

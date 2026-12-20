@@ -4,39 +4,69 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %> · Cobweb Market</title>
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+  <%# The practice lab's own pages live in this thin bar, apart from the shop,
+      so the shop underneath can look and behave like a real one. %>
+  <div class="lab-bar">
+    <div class="container lab-bar-inner">
+      <span class="lab-bar-title"><strong>Practice lab:</strong> this shop is full of holes on purpose</span>
+      <nav aria-label="Practice lab">
+        <a href="/challenges">Challenges</a>
+        <a href="/scoreboard">Scoreboard</a>
+        <a href="/catcher">Request catcher</a>
+        <a href="/report">Report a problem</a>
+      </nav>
+    </div>
+  </div>
+
   <header class="site-header">
-    <a class="brand" href="/">Cobweb Market</a>
-    <%# GET, so a search has its own URL that can be bookmarked or shared. %>
-    <form class="search-form" method="get" action="/search" role="search">
-      <input type="search" name="q" placeholder="Search products" aria-label="Search products"
-             maxlength="200" value="<%= locals.q || '' %>">
-      <button type="submit">Search</button>
-    </form>
-    <nav class="nav">
-      <a href="/challenges">Challenges</a>
-      <a href="/scoreboard">Scoreboard</a>
-      <a href="/catcher">Catcher</a>
-      <%# locals.user instead of user: if an error happens before loadUser runs,
-          user was never set, and reading a missing variable would crash the error page. %>
-      <% if (locals.user) { %>
-        <span class="nav-user">Signed in as <strong><%= locals.user.username %></strong></span>
-        <a href="/cart">Cart</a>
-        <a href="/orders">Orders</a>
-        <a href="/profile">Profile</a>
-        <a href="/settings">Settings</a>
-        <% if (locals.user.role === 'admin') { %>
-          <a href="/admin">Admin</a>
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img src="/images/logo.svg" alt="" width="42" height="42">
+        Cobweb Market
+      </a>
+
+      <%# GET, so a search has its own URL that can be bookmarked or shared. %>
+      <form class="search-form" method="get" action="/search" role="search">
+        <input type="search" name="q" placeholder="Search silk, lamps, socks..." aria-label="Search products"
+               maxlength="200" value="<%= locals.q || '' %>">
+        <button type="submit" aria-label="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+        </button>
+      </form>
+
+      <nav class="account-nav" aria-label="Your account">
+        <%# locals.user instead of user: if an error happens before loadUser runs,
+            user was never set, and reading a missing variable would crash the error page. %>
+        <% if (locals.user) { %>
+          <span class="nav-user">Hello, <strong><%= locals.user.username %></strong></span>
+          <a href="/orders">Orders</a>
+          <a href="/profile">Profile</a>
+          <a href="/settings">Settings</a>
+          <% if (locals.user.role === 'admin') { %>
+            <a href="/admin">Admin</a>
+          <% } %>
+          <form class="nav-logout" method="post" action="/logout">
+            <button type="submit">Log out</button>
+          </form>
+        <% } else { %>
+          <a href="/login">Log in</a>
+          <a class="button button-small" href="/signup">Sign up</a>
         <% } %>
-        <form class="nav-logout" method="post" action="/logout">
-          <button type="submit">Log out</button>
-        </form>
-      <% } else { %>
-        <a href="/login">Log in</a>
-        <a href="/signup">Sign up</a>
+      </nav>
+
+      <%# The cart has its own place in the grid, so on a phone it can sit
+          next to the logo, where shoppers expect it. %>
+      <% if (locals.user) { %>
+        <a class="cart-link" href="/cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18l-2 11H5z"/><path d="M8 9a4 4 0 0 1 8 0"/></svg>
+          Cart
+          <span class="cart-count" aria-label="<%= locals.cartCount || 0 %> items"><%= locals.cartCount || 0 %></span>
+        </a>
       <% } %>
-    </nav>
+    </div>
   </header>
-  <main class="container">
+  <main class="container page">

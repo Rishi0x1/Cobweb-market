@@ -1,36 +1,39 @@
 <%- include('partials/header') %>
 
-<section class="form-card">
-  <h1>Sign up</h1>
+<div class="auth-page">
+  <img class="auth-art" src="/images/products/placeholder.svg" alt="" width="400" height="400">
+  <section class="form-card">
+    <h1>Create your account</h1>
 
-  <% if (errors.length > 0) { %>
-    <ul class="form-error">
-      <% for (const error of errors) { %>
-        <li><%= error %></li>
-      <% } %>
-    </ul>
-  <% } %>
+    <% if (errors.length > 0) { %>
+      <ul class="form-error">
+        <% for (const error of errors) { %>
+          <li><%= error %></li>
+        <% } %>
+      </ul>
+    <% } %>
 
-  <%# The pattern and length attributes only help honest users spot mistakes
-      early. Anyone can skip them, so the server checks the same rules again. %>
-  <form method="post" action="/signup">
-    <label for="username">Username</label>
-    <input id="username" name="username" type="text" autocomplete="username"
-           pattern="[A-Za-z0-9_]{3,20}" title="3 to 20 letters, digits or underscores"
-           value="<%= values.username || '' %>" required>
+    <%# The pattern and length attributes only help honest users spot mistakes
+        early. Anyone can skip them, so the server checks the same rules again. %>
+    <form class="stack-form" method="post" action="/signup">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" autocomplete="username"
+             pattern="[A-Za-z0-9_]{3,20}" title="3 to 20 letters, digits or underscores"
+             value="<%= values.username || '' %>" required>
 
-    <label for="email">Email</label>
-    <input id="email" name="email" type="email" autocomplete="email"
-           value="<%= values.email || '' %>" required>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email"
+             value="<%= values.email || '' %>" required>
 
-    <label for="password">Password</label>
-    <input id="password" name="password" type="password" autocomplete="new-password"
-           minlength="10" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password"
+             minlength="10" required>
 
-    <button type="submit">Create account</button>
-  </form>
+      <button class="button-block" type="submit">Create account</button>
+    </form>
 
-  <p>Already have an account? <a href="/login">Log in</a></p>
-</section>
+    <p class="auth-switch">Already have an account? <a href="/login">Log in</a></p>
+  </section>
+</div>
 
 <%- include('partials/footer') %>

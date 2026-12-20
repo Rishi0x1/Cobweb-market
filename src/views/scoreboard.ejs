@@ -2,9 +2,6 @@
 
 <h1>Scoreboard</h1>
 
-<p class="progress-text"><strong><%= solvedCount %></strong> of <%= challenges.length %> challenges solved.</p>
-<progress class="progress-bar" max="<%= challenges.length %>" value="<%= solvedCount %>"></progress>
-
 <% if (result && result.type === 'correct') { %>
   <p class="form-success">Correct! You solved <strong><%= result.name %></strong>.</p>
 <% } else if (result && result.type === 'repeat') { %>
@@ -13,29 +10,44 @@
   <p class="form-error">That isn't the flag for any challenge.</p>
 <% } %>
 
-<form class="form-card" method="post" action="/scoreboard">
-  <label for="flag">Submit a flag</label>
-  <input id="flag" name="flag" type="text" placeholder="COBWEB{...}" maxlength="200" autocomplete="off" required>
-  <button type="submit">Submit</button>
-</form>
+<div class="scoreboard-top">
+  <section class="form-card">
+    <p class="progress-text"><%= solvedCount %> of <%= challenges.length %> <span>challenges solved</span></p>
+    <progress class="progress-bar" max="<%= challenges.length %>" value="<%= solvedCount %>"></progress>
+  </section>
 
-<table class="data-table">
-  <thead>
-    <tr>
-      <th>Challenge</th>
-      <th>Difficulty</th>
-      <th>Solved</th>
-    </tr>
-  </thead>
-  <tbody>
-    <% for (const challenge of challenges) { %>
+  <form class="form-card flag-form" method="post" action="/scoreboard">
+    <label for="flag">Submit a flag</label>
+    <input id="flag" name="flag" type="text" placeholder="COBWEB{...}" maxlength="200" autocomplete="off" required>
+    <button type="submit">Submit</button>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
       <tr>
-        <td><a href="/challenges#<%= challenge.id %>"><%= challenge.name %></a></td>
-        <td><%= challenge.difficulty %></td>
-        <td><%= challenge.solvedAt ? challenge.solvedAt.slice(0, 16) + ' UTC' : '—' %></td>
+        <th>Challenge</th>
+        <th>Difficulty</th>
+        <th>Solved</th>
       </tr>
-    <% } %>
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      <% for (const challenge of challenges) { %>
+        <tr>
+          <td><a href="/challenges#<%= challenge.id %>"><strong><%= challenge.name %></strong></a></td>
+          <td><span class="difficulty" aria-label="<%= challenge.difficulty %> of 4"><%= '●'.repeat(challenge.difficulty) + '○'.repeat(4 - challenge.difficulty) %></span></td>
+          <td>
+            <% if (challenge.solvedAt) { %>
+              <span class="badge badge-solved">Solved</span> <span class="muted"><%= challenge.solvedAt.slice(0, 16) %> UTC</span>
+            <% } else { %>
+              <span class="muted">Not yet</span>
+            <% } %>
+          </td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
 
 <%- include('partials/footer') %>

@@ -1,7 +1,7 @@
 <%- include('partials/header') %>
 
 <h1>Challenges</h1>
-<p>Every challenge starts in <strong>vulnerable</strong> mode. Find its flag, submit it on the
+<p class="lead">Every challenge starts in <strong>vulnerable</strong> mode. Find its flag, submit it on the
    <a href="/scoreboard">scoreboard</a>, then switch it to <strong>secure</strong> mode and check
    that your attack no longer works.</p>
 
@@ -16,7 +16,7 @@
       </div>
       <p class="challenge-meta">
         <span><%= challenge.category %></span>
-        <span aria-label="Difficulty <%= challenge.difficulty %> of 4">Difficulty: <%= '●'.repeat(challenge.difficulty) + '○'.repeat(4 - challenge.difficulty) %></span>
+        <span aria-label="Difficulty <%= challenge.difficulty %> of 4">Difficulty <span class="difficulty" aria-hidden="true"><%= '●'.repeat(challenge.difficulty) + '○'.repeat(4 - challenge.difficulty) %></span></span>
       </p>
       <p><%= challenge.description %></p>
 
@@ -27,7 +27,7 @@
           </strong>
         </span>
         <input type="hidden" name="mode" value="<%= challenge.vulnerable ? 'secure' : 'vulnerable' %>">
-        <button type="submit">Switch to <%= challenge.vulnerable ? 'secure' : 'vulnerable' %></button>
+        <button class="button-quiet" type="submit">Switch to <%= challenge.vulnerable ? 'secure' : 'vulnerable' %></button>
       </form>
 
       <% if (challenge.id === 'proto-settings') { %>
@@ -35,7 +35,7 @@
           <span>Polluted properties on Object.prototype:
             <strong><%= pollution.length === 0 ? 'none' : pollution.join(', ') %></strong>
           </span>
-          <button type="submit">Clean up prototype pollution</button>
+          <button class="button-quiet" type="submit">Clean up prototype pollution</button>
         </form>
       <% } %>
     </li>

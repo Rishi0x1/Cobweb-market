@@ -5,8 +5,40 @@
 <% if (developerNote) { %>
 <!-- <%= developerNote %> -->
 <% } %>
-<h1>Cobweb Market</h1>
-<p>Fine goods for spiders, web designers and everyone in between.</p>
+
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Fresh from the web</h1>
+    <p>Fine goods for spiders, web designers and everyone in between. Spun overnight, collected at dawn.</p>
+    <div class="hero-actions">
+      <a class="button" href="#bestsellers">Shop the collection</a>
+      <a class="button button-secondary" href="/challenges">Open the practice lab</a>
+    </div>
+  </div>
+  <div class="hero-art">
+    <img src="/images/hero-web.svg" alt="" width="600" height="500">
+  </div>
+</section>
+
+<ul class="perks">
+  <li>
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#FFE7A8"/><path d="M8 24h4m-4-6h6m6 9h12V15H20zm12-8h4l2 4v4h-6M15 15h5v12h-8" fill="none" stroke="#2D1838" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><strong>Free delivery over $50</strong><span>Sent by the fastest spiders</span></div>
+  </li>
+  <li>
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#E3F4EC"/><path d="M12 18a8 8 0 1 1 2 7m-2-7v-6m0 6h6" fill="none" stroke="#2D1838" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><strong>30-day returns</strong><span>Unless it's tangled</span></div>
+  </li>
+  <li>
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#FCE4EA"/><path d="M20 29s-9-5.5-9-11.5a5 5 0 0 1 9-3 5 5 0 0 1 9 3C29 23.5 20 29 20 29z" fill="none" stroke="#2D1838" stroke-width="2.2" stroke-linejoin="round"/></svg>
+    <div><strong>Spun with care</strong><span>Every thread checked by hand</span></div>
+  </li>
+</ul>
+
+<div class="section-heading" id="bestsellers">
+  <h2>Bestsellers</h2>
+  <p><%= products.length %> products, all in stock</p>
+</div>
 
 <%- include('../partials/product-grid', { products }) %>
 

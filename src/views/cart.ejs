@@ -7,56 +7,69 @@
 <% } %>
 
 <% if (items.length === 0) { %>
-  <p>Your cart is empty. <a href="/">Browse the shop</a>.</p>
+  <div class="empty-state">
+    <img src="/images/empty-cart.svg" alt="" width="400" height="400">
+    <h2>Your cart is empty</h2>
+    <p>Only a cobweb in here so far. Find something you like and it will wait for you here.</p>
+    <a class="button" href="/">Browse the shop</a>
+  </div>
 <% } else { %>
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th>Product</th>
-        <th>Price</th>
-        <th>Quantity</th>
-        <th>Line total</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      <% for (const item of items) { %>
-        <tr>
-          <td><a href="/products/<%= item.product_id %>"><%= item.name %></a></td>
-          <td><%= formatPrice(item.price_cents) %></td>
-          <td>
-            <form class="inline-form" method="post" action="/cart/items/<%= item.product_id %>">
-              <input type="number" name="quantity" min="1" max="99" value="<%= item.quantity %>"
-                     aria-label="Quantity of <%= item.name %>">
-              <button type="submit">Update</button>
-            </form>
-          </td>
-          <td><%= formatPrice(item.price_cents * item.quantity) %></td>
-          <td>
-            <form class="inline-form" method="post" action="/cart/items/<%= item.product_id %>/remove">
-              <button type="submit">Remove</button>
-            </form>
-          </td>
-        </tr>
-      <% } %>
-    </tbody>
-  </table>
+  <div class="cart-layout">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th class="number">Price</th>
+            <th>Quantity</th>
+            <th class="number">Line total</th>
+            <th><span class="visually-hidden">Remove</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const item of items) { %>
+            <tr>
+              <td>
+                <a class="line-item" href="/products/<%= item.product_id %>">
+                  <img class="<%= tileClass(item.product_id) %>" src="<%= productImage(item.product_id) %>" alt="" width="56" height="56">
+                  <%= item.name %>
+                </a>
+              </td>
+              <td class="number"><%= formatPrice(item.price_cents) %></td>
+              <td>
+                <form class="inline-form" method="post" action="/cart/items/<%= item.product_id %>">
+                  <input type="number" name="quantity" min="1" max="99" value="<%= item.quantity %>"
+                         aria-label="Quantity of <%= item.name %>">
+                  <button class="button-quiet" type="submit">Update</button>
+                </form>
+              </td>
+              <td class="number"><strong><%= formatPrice(item.price_cents * item.quantity) %></strong></td>
+              <td>
+                <form class="inline-form" method="post" action="/cart/items/<%= item.product_id %>/remove">
+                  <button class="button-quiet" type="submit">Remove</button>
+                </form>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
 
-  <p class="cart-subtotal">Subtotal: <strong><%= formatPrice(subtotal) %></strong></p>
+    <%# Nothing in this form says what anything costs. The server works out
+        every price from the database when the order is placed. %>
+    <form class="checkout-form form-card stack-form" method="post" action="/cart/checkout">
+      <h2>Order summary</h2>
+      <p class="cart-subtotal">Subtotal <strong><%= formatPrice(subtotal) %></strong></p>
 
-  <%# Nothing in this form says what anything costs. The server works out
-      every price from the database when the order is placed. %>
-  <form class="checkout-form form-card" method="post" action="/cart/checkout">
-    <h2>Checkout</h2>
+      <label for="coupon">Coupon code (optional)</label>
+      <input id="coupon" name="coupon" type="text" maxlength="40" value="<%= values.coupon || '' %>">
 
-    <label for="coupon">Coupon code (optional)</label>
-    <input id="coupon" name="coupon" type="text" maxlength="40" value="<%= values.coupon || '' %>">
+      <label for="delivery_note">Delivery note (optional)</label>
+      <textarea id="delivery_note" name="delivery_note" rows="2" maxlength="200"><%= values.delivery_note || '' %></textarea>
 
-    <label for="delivery_note">Delivery note (optional)</label>
-    <textarea id="delivery_note" name="delivery_note" rows="2" maxlength="200"><%= values.delivery_note || '' %></textarea>
-
-    <button type="submit">Place order</button>
-  </form>
+      <button class="button-block" type="submit">Place order</button>
+    </form>
+  </div>
 <% } %>
 
 <%- include('partials/footer') %>

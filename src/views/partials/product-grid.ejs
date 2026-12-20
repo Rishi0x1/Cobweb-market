@@ -1,12 +1,38 @@
-<%# Shared by the home page and the search results, so both show products the same way. %>
+<%# Shared by the home page, the search results and the product page's
+    suggestions, so products look the same everywhere.
+    The search results don't include a rating, so the stars only show when
+    the product row has one (product.review_count is undefined otherwise). %>
 <ul class="product-grid">
   <% for (const product of products) { %>
     <li class="product-card">
-      <a href="/products/<%= product.id %>">
-        <span class="product-name"><%= product.name %></span>
+      <a class="product-image <%= tileClass(product.id) %>" href="/products/<%= product.id %>" tabindex="-1" aria-hidden="true">
+        <img src="<%= productImage(product.id) %>" alt="" width="400" height="400" loading="lazy">
       </a>
-      <p class="product-description"><%= product.description %></p>
-      <p class="product-price"><%= formatPrice(product.price_cents) %></p>
+      <div class="product-body">
+        <a class="product-name" href="/products/<%= product.id %>"><%= product.name %></a>
+        <% if (product.review_count > 0) { %>
+          <p class="rating">
+            <span class="stars" aria-hidden="true"><%= starText(product.average_rating) %></span>
+            <span><%= Number(product.average_rating).toFixed(1) %> (<%= product.review_count %>)</span>
+          </p>
+        <% } else if (product.review_count === 0) { %>
+          <p class="rating">No reviews yet</p>
+        <% } %>
+        <p class="product-description"><%= product.description %></p>
+        <div class="product-buy">
+          <p class="product-price"><%= formatPrice(product.price_cents) %></p>
+          <% if (locals.user) { %>
+            <%# Only the product and how many. The price is never sent from the browser. %>
+            <form class="inline-form" method="post" action="/cart/items">
+              <input type="hidden" name="product_id" value="<%= product.id %>">
+              <input type="hidden" name="quantity" value="1">
+              <button class="button-small" type="submit">Add to cart</button>
+            </form>
+          <% } else { %>
+            <a class="login-to-buy" href="/login">Log in to buy</a>
+          <% } %>
+        </div>
+      </div>
     </li>
   <% } %>
 </ul>

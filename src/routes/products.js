@@ -9,7 +9,20 @@ const { sendBotVisit } = require('../bot');
 
 const router = express.Router();
 
-const listProducts = db.prepare('SELECT id, name, description, price_cents FROM products ORDER BY id');
+// Every product with its average star rating and number of reviews, for the
+// product cards. LEFT JOIN keeps products that have no reviews yet: their
+// average is NULL and their count is 0.
+const listProducts = db.prepare(
+  `SELECT products.id, products.name, products.description, products.price_cents,
+          AVG(reviews.rating) AS average_rating, COUNT(reviews.id) AS review_count
+   FROM products
+   LEFT JOIN reviews ON reviews.product_id = products.id
+   GROUP BY products.id
+   ORDER BY products.id`
+);
+
+// How many other products to suggest under a product page.
+const SUGGESTION_COUNT = 4;
 const findProduct = db.prepare('SELECT id, name, description, price_cents FROM products WHERE id = ?');
 const listReviews = db.prepare(
   `SELECT reviews.id, reviews.rating, reviews.body, reviews.created_at, users.username
@@ -82,10 +95,20 @@ function renderProductPage(res, product, { status = 200, errors = [], values = {
     res.set('Content-Security-Policy', "script-src 'self'; object-src 'none'; base-uri 'none'");
   }
 
+  // "You might also like": the next few products after this one, wrapping
+  // round to the start, so every product page suggests different ones.
+  const allProducts = listProducts.all();
+  const position = allProducts.findIndex((item) => item.id === product.id);
+  const suggestions = [];
+  for (let step = 1; step <= SUGGESTION_COUNT && step < allProducts.length; step++) {
+    suggestions.push(allProducts[(position + step) % allProducts.length]);
+  }
+
   res.status(status).render('products/show', {
     title: product.name,
     product,
     reviews,
+    suggestions,
     average: averageRating(reviews),
     errors,
     values,

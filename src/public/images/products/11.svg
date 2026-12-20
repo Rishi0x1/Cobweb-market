@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Arachnid field guide">
+<g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="200" cy="205" r="160" fill="#FFFFFF" opacity="0.55"/><ellipse cx="200" cy="352" rx="120" ry="14" fill="#2D1838" opacity="0.12"/>
+<rect x="102" y="62" width="206" height="274" rx="14" fill="#2F7D5B" stroke="#2D1838" stroke-width="6"/>
+<rect x="102" y="62" width="30" height="274" rx="10" fill="#235E44" stroke="#2D1838" stroke-width="6"/>
+<rect x="152" y="92" width="134" height="16" rx="8" fill="#FFB627"/>
+<rect x="172" y="118" width="94" height="10" rx="5" fill="#FFFFFF" opacity="0.8"/>
+<circle cx="220" cy="226" r="72" fill="#FFFFFF" stroke="#2D1838" stroke-width="6"/>
+<path d="M220 226L220 166M220 226L262.4 183.6M220 226L280 226M220 226L262.4 268.4M220 226L220 286M220 226L177.6 268.4M220 226L160 226M220 226L177.6 183.6M220 206Q226.1 211.3 234.1 211.9Q234.7 219.9 240 226Q234.7 232.1 234.1 240.1Q226.1 240.7 220 246Q213.9 240.7 205.9 240.1Q205.3 232.1 200 226Q205.3 219.9 205.9 211.9Q213.9 211.3 220 206M220 186Q232.2 196.6 248.3 197.7Q249.4 213.8 260 226Q249.4 238.2 248.3 254.3Q232.2 255.4 220 266Q207.8 255.4 191.7 254.3Q190.6 238.2 180 226Q190.6 213.8 191.7 197.7Q207.8 196.6 220 186M220 166Q238.2 182 262.4 183.6Q264 207.8 280 226Q264 244.2 262.4 268.4Q238.2 270 220 286Q201.8 270 177.6 268.4Q176 244.2 160 226Q176 207.8 177.6 183.6Q201.8 182 220 166" fill="none" stroke="#CFC2EC" stroke-width="2.5" opacity="1"/>
+<path d="M220 232Q184.9 193.4 174.1 204.5M220 232Q255.1 193.4 265.9 204.5M220 232Q179.6 210.9 167.2 227.4M220 232Q260.4 210.9 272.8 227.4M220 232Q181.4 226.7 169.5 248.1M220 232Q258.6 226.7 270.5 248.1M220 232Q190.2 242.5 181 268.7M220 232Q249.8 242.5 259 268.7" fill="none" stroke="#2D1838" stroke-width="5.4"/><circle cx="220" cy="232" r="23" fill="#2D1838"/><circle cx="211.9" cy="228" r="6.8" fill="#FFFFFF"/><circle cx="228.1" cy="228" r="6.8" fill="#FFFFFF"/><circle cx="213.3" cy="229.3" r="3.2" fill="#2D1838"/><circle cx="229.5" cy="229.3" r="3.2" fill="#2D1838"/>
+<path d="M270 336V384L284 372L298 384V336" fill="#E0445B" stroke="#2D1838" stroke-width="6"/>
+</g>
+</svg>

@@ -3,18 +3,23 @@
 <%# data-highlight-mode tells the browser script (js/search-highlight.js)
     which version of the banner code to use. %>
 <div id="search-page" data-highlight-mode="<%= highlightMode %>">
-  <h1>Search</h1>
+  <h1><%= q === '' ? 'Search the shop' : 'Search results' %></h1>
 
   <p id="highlight-banner" class="highlight-banner" hidden></p>
 
   <% if (errorMessage) { %>
     <p class="form-error"><%= errorMessage %></p>
   <% } else if (q === '') { %>
-    <p>Type something in the search box to find products.</p>
+    <p class="search-summary">Type something in the search box above to find products.</p>
   <% } else if (results.length === 0) { %>
-    <p>No products match <strong><%= q %></strong>.</p>
+    <div class="empty-state">
+      <img src="/images/not-found.svg" alt="" width="400" height="400">
+      <h2>Nothing matches <%= q %></h2>
+      <p>Try a shorter word, like "silk" or "lamp", or browse everything in the shop.</p>
+      <a class="button" href="/">Browse the shop</a>
+    </div>
   <% } else { %>
-    <p><%= results.length %> <%= results.length === 1 ? 'product matches' : 'products match' %> <strong><%= q %></strong>.</p>
+    <p class="search-summary"><%= results.length %> <%= results.length === 1 ? 'product matches' : 'products match' %> <strong><%= q %></strong></p>
     <%- include('../partials/product-grid', { products: results }) %>
   <% } %>
 

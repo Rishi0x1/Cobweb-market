@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Eight-leg hiking socks">
+<g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="200" cy="205" r="160" fill="#FFFFFF" opacity="0.55"/><ellipse cx="200" cy="352" rx="130" ry="14" fill="#2D1838" opacity="0.12"/>
+<g transform="translate(118 62)">
+<path d="M0 0H84V160C84 202 62 218 30 228L-36 250C-68 260 -86 232 -72 210C-62 196 -48 192 -32 186L0 175Z" fill="#FFB627" stroke="#2D1838" stroke-width="6"/>
+<path d="M2 48H82M2 78H82" stroke="#2D1838" stroke-width="12"/>
+<path d="M-36 250C-68 260 -86 232 -72 210L-50 238Z" fill="#E0445B" stroke="#2D1838" stroke-width="6"/>
+<rect x="-6" y="-12" width="96" height="30" rx="10" fill="#FFFFFF" stroke="#2D1838" stroke-width="6"/>
+</g>
+<g transform="translate(232 86)">
+<path d="M0 0H84V160C84 202 62 218 30 228L-36 250C-68 260 -86 232 -72 210C-62 196 -48 192 -32 186L0 175Z" fill="#CFC2EC" stroke="#2D1838" stroke-width="6"/>
+<path d="M2 48H82M2 78H82" stroke="#2F7D5B" stroke-width="12"/>
+<path d="M-36 250C-68 260 -86 232 -72 210L-50 238Z" fill="#2F7D5B" stroke="#2D1838" stroke-width="6"/>
+<rect x="-6" y="-12" width="96" height="30" rx="10" fill="#FFFFFF" stroke="#2D1838" stroke-width="6"/>
+</g>
+</g>
+</svg>

@@ -1,7 +1,7 @@
 <%- include('partials/header') %>
 
 <h1>Request catcher</h1>
-<p>Any request sent to <code>/catcher/&lt;anything&gt;</code> on this app is recorded here:
+<p class="lead">Any request sent to <code>/catcher/&lt;anything&gt;</code> on this app is recorded here:
    the method, path, query string, body and a few headers. Use it to receive data your
    attacks send out. The admin bot can't reach any other site, so this is where stolen
    data has to go.</p>
@@ -17,13 +17,13 @@
   </form>
   <form method="post" action="/catcher">
     <input type="hidden" name="action" value="clear">
-    <button type="submit">Clear the log</button>
+    <button class="button-secondary" type="submit">Clear the log</button>
   </form>
-  <a href="/catcher">Reload</a>
+  <a class="button button-secondary" href="/catcher">Reload</a>
 </div>
 
 <% if (entries.length === 0) { %>
-  <p>Nothing caught yet.</p>
+  <p class="muted">Nothing caught yet. Requests to <code>/catcher/anything</code> will appear here.</p>
 <% } else { %>
   <ol class="catcher-list">
     <% for (const entry of entries) { %>
