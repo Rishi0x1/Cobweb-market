@@ -10,7 +10,6 @@ npm-debug.log*
 Dockerfile
 docker-compose.yml
 README.md
-CLAUDE.md
 # Other services are built from their own folders with their own Dockerfiles.
 services
 

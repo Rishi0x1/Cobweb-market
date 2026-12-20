@@ -1,0 +1,63 @@
+# Builds the three Docker images and publishes them to GitHub's container
+# registry (ghcr.io) whenever a version tag such as v1.0.0 is pushed.
+name: Publish images
+
+on:
+  push:
+    tags:
+      - "v*"
+
+# The workflow's GITHUB_TOKEN gets only what it needs: read the code and
+# write packages. No other secrets are used.
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    strategy:
+      # One job per image, all running at the same time.
+      matrix:
+        include:
+          - name: app
+            context: .
+          - name: bot
+            context: ./services/bot
+          - name: internal-api
+            context: ./services/internal-api
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      # Image names on ghcr.io must be lowercase, and GitHub usernames
+      # may not be. ${VAR,,} is bash for "VAR in lowercase".
+      - name: Work out the image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/cobweb-market-${{ matrix.name }}" >> "$GITHUB_ENV"
+
+      - name: Log in to ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Turns the tag v1.2.3 into image tags 1.2.3, 1.2 and latest, and adds
+      # labels linking the image back to this repository.
+      - name: Choose tags and labels
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

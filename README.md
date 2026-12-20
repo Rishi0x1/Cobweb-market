@@ -4,10 +4,59 @@
 > Run it only on your own computer or in a private GitHub Codespace.
 > Never deploy it to a public server or expose it to a network you share.
 
-Cobweb Market is an online marketplace built for practising web security.
-It's still being built: right now it shows a single page.
+Cobweb Market is a small online shop for spider enthusiasts, full of
+deliberate security holes. It's built for practising web application
+security: find the bugs, capture the flags, then switch each bug to its
+secure version and watch your attack fail.
 
-## Run it with npm
+- **11 challenges** from beginner to hard: access control, SQL injection,
+  XSS, file uploads, JWTs, SSRF, race conditions and prototype pollution.
+- **Every challenge has a vulnerable and a secure mode**, side by side in the
+  code, marked with `// VULNERABLE:` and `// SECURE:` comments.
+- **Random flags** in the format `COBWEB{...}`, generated on each install, so
+  nobody can copy them from the source code.
+- **An admin bot**, a headless browser that visits pages as the admin, so
+  XSS challenges have a real victim.
+- **Lab guards** that stay on in every mode, so even the vulnerable app can't
+  reach the internet or run code on your machine.
+
+## Quick start
+
+### With Docker (recommended)
+
+You need [Docker](https://docs.docker.com/get-docker/) with Docker Compose.
+
+```
+git clone https://github.com/Rishi0x1/Cobweb-market.git
+cd Cobweb-market
+docker compose up --build
+```
+
+Open http://127.0.0.1:3000. Press Ctrl+C to stop it.
+
+This starts the shop, the admin bot and the internal services for the SSRF
+challenge. Only the shop is reachable from your computer, and only at
+`127.0.0.1`.
+
+To use the prebuilt images from GitHub's container registry instead of
+building them yourself:
+
+```
+docker compose pull
+docker compose up
+```
+
+### In GitHub Codespaces
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Rishi0x1/Cobweb-market)
+
+When the Codespace has started, run `docker compose up --build` in its
+terminal and open the forwarded port 3000.
+
+**Keep the port private.** Codespaces makes forwarded ports private by
+default, so only you can open them. Never change it to public.
+
+### With npm
 
 You need Node.js 24 or newer.
 
@@ -16,65 +65,64 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:3000. The server restarts on its own when you change a file.
+Open http://127.0.0.1:3000. Some challenges need extra helpers, each in its
+own terminal:
 
-To run it without auto-restart, use `npm start`.
+| Command | What it runs | Needed for |
+| ------- | ------------ | ---------- |
+| `npm run bot:install` | Installs the admin bot and downloads Chromium (about 150 MB), once | The bot |
+| `npm run bot` | The admin bot | The XSS and upload challenges |
+| `npm run lab` | The fake internal services | The SSRF challenge |
 
-The first start creates the database in `data/cobweb.db` with sample data and
-prints the sample logins. To wipe everything and start again:
+## How to play
 
-```
-npm run seed
-```
+1. Open **Challenges** in the navigation bar. Each challenge has a short
+   description and a difficulty from 1 (●○○○) to 4 (●●●●).
+2. The first start prints sample logins in the terminal. You can also sign up.
+3. Find a flag, `COBWEB{...}`, and submit it on the **Scoreboard**.
+4. Switch the challenge to **secure** on the Challenges page and try your
+   attack again. It should fail. Then read both versions in the code.
 
-### The admin bot
+Useful tools: your browser's DevTools, and
+[Burp Suite Community Edition](https://portswigger.net/burp/communitydownload).
+The **Catcher** page records any request sent to `/catcher/...`, for when you
+need somewhere to send stolen data.
 
-Some challenges need a victim: a headless browser that visits pages as the
-admin. With Docker it starts on its own. Without Docker, install it once
-(this downloads Chromium, about 150 MB):
+| Challenge | Category | Difficulty |
+| --------- | -------- | ---------- |
+| Hidden in plain sight | Information disclosure | ●○○○ |
+| Order mix-up | Broken access control | ●○○○ |
+| Search party | Injection | ●●○○ |
+| Review bomb | Cross-site scripting | ●●○○ |
+| Unsigned and delivered | Authentication | ●●○○ |
+| Highlighter | Cross-site scripting | ●●●○ |
+| Picture perfect | File upload | ●●●○ |
+| Crack the seal | Authentication | ●●●○ |
+| Long-distance relationship | Server-side request forgery | ●●●○ |
+| Double dip | Business logic | ●●●○ |
+| Inheritance | Prototype pollution | ●●●● |
 
-```
-npm run bot:install
-```
+**Spoilers:** [`solutions/vulnlearning.md`](solutions/vulnlearning.md) explains
+every bug: the vulnerable code, why it happens, the exploit (hidden in a
+collapsed section), the impact, and how to fix it in production. Try each
+challenge first.
 
-Then run it in a second terminal, next to `npm run dev`:
+## Resetting
 
-```
-npm run bot
-```
-
-### The internal services
-
-The SSRF challenge needs two fake internal services: a stock service with an
-admin area, and an image CDN. With Docker they start on their own and are only
-reachable from inside Docker's private lab network. Without Docker, run them in
-another terminal (they need no install):
-
-```
-npm run lab
-```
-
-With npm they listen on `127.0.0.1`, so you could open them directly in your
-browser. Don't: the challenge is to reach them through the shop.
-
-## Run it with Docker
-
-You need Docker with Docker Compose.
-
-```
-docker compose up --build
-```
-
-Open http://127.0.0.1:3000. Press Ctrl+C to stop it.
-
-The database is kept in a Docker volume, so it survives rebuilds. To reset it
-while the app is running:
+Reset the database (new flags, all challenges back to vulnerable, sample data
+restored):
 
 ```
-docker compose exec app npm run seed
+npm run seed                        # with npm
+docker compose exec app npm run seed  # with Docker
 ```
 
-To delete the volume and everything in it, run `docker compose down -v`.
+The prototype pollution challenge changes the running server's memory. Use
+the **Clean up prototype pollution** button on the Challenges page, or restart
+the app.
+
+With Docker, `docker compose down -v` deletes the database and uploads
+volumes completely.
 
 ## Settings
 
@@ -92,3 +140,41 @@ To delete the volume and everything in it, run `docker compose down -v`.
 
 Keep `HOST` at `127.0.0.1` when running with npm. Inside Docker it is set to
 `0.0.0.0`, and docker-compose only publishes the port on `127.0.0.1`.
+
+## Project layout
+
+```
+src/
+  server.js          starts the server
+  app.js             Express setup and middleware
+  config/            the list of challenges
+  db/                schema, connection and sample data
+  middleware/        login checks, errors and challenge helpers
+  routes/            one file per area of the shop
+  views/             EJS templates
+  public/            CSS and browser JavaScript
+  lab-guard*.js      the always-on safety layers
+services/
+  bot/               the admin bot (Playwright and Chromium)
+  internal-api/      the fake internal services for SSRF
+solutions/           spoilers
+```
+
+## Contributing
+
+Ideas, fixes and new challenges are welcome. Please open an issue first to
+talk about a new challenge. Each one needs:
+
+- an entry in `src/config/challenges.js`
+- a vulnerable and a secure version behind `isVulnerable('<id>')`, marked
+  with `// VULNERABLE:` and `// SECURE:` comments
+- a flag placed with `getFlag('<id>')`, never written in the code
+- an entry in `solutions/vulnlearning.md`
+
+Challenges must never allow code execution on the server, and planted
+"secrets" must look obviously fake. To report a bug in the lab's safety
+layers, see [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)

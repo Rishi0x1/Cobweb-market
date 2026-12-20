@@ -1,0 +1,25 @@
+// Settings for GitHub Codespaces (and VS Code dev containers).
+// A Codespace is a private cloud machine that only you can reach, which makes
+// it a safe place to run an intentionally vulnerable app.
+{
+  "name": "Cobweb Market",
+  // Node.js 24 on Debian, maintained by the dev containers project.
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "features": {
+    // Runs a Docker engine inside the Codespace, so `docker compose up`
+    // starts the app, the admin bot and the internal lab services together.
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  // Installs the app's packages once, when the Codespace is created.
+  "postCreateCommand": "npm install",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "Cobweb Market",
+      // Forwarded ports are private by default: only you, signed in to
+      // GitHub, can open them. Never change this port's visibility to
+      // public, or anyone with the link can attack the app.
+      "onAutoForward": "notify"
+    }
+  }
+}

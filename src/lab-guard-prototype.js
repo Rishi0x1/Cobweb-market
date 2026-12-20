@@ -4,7 +4,7 @@
 // Polluting Object.prototype is real and global here, as it would be on a real
 // server. But some libraries (template engines among them) read options from
 // plain objects, and known "gadgets" turn a polluted STRING, array or function
-// into code running on the server. CLAUDE.md rules that out, so this guard
+// into code running on the server. The project rules forbid that, so this guard
 // only lets the merge put true/false values on Object.prototype. That's enough
 // to show the bug, and every known code-execution gadget needs more than a
 // boolean.

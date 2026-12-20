@@ -483,7 +483,7 @@ know what it's doing.
   both started with SQL injection. In bug bounties it's typically rated high or critical.
 
 **Why it's limited in this lab.** The lab keeps the impact to reading,
-because CLAUDE.md forbids any challenge that leads to code execution:
+because the project rules forbid any challenge that leads to code execution:
 
 - The vulnerable query runs on a **read-only connection**
   (`src/db/readonly.js`), so SQLite refuses any change.
@@ -992,7 +992,7 @@ your HTML file as an image and gave up. Scripts in it never run there.
 - **Remote code execution** on servers that *run* files from the upload
   folder. PHP is the classic case: uploading `shell.php` and then requesting
   it runs it as code. That's why upload bugs are often critical, and why this
-  lab only allows the XSS kind (CLAUDE.md forbids code execution).
+  lab only allows the XSS kind (the project rules forbid code execution).
 - **Malware hosting and phishing** on a trusted domain: an attacker uses your
   site to serve a fake login page or a malicious download.
 - **Overwriting files**: when original names are kept, uploading a file with

@@ -1,5 +1,7 @@
 services:
   app:
+    # Pulled with `docker compose pull`, or built here from the code with --build.
+    image: ghcr.io/rishi0x1/cobweb-market-app:latest
     build: .
     environment:
       # Inside the container the app must listen on every interface, or Docker
@@ -35,6 +37,8 @@ services:
       - lab
 
   bot:
+    # Pulled with `docker compose pull`, or built here from the code with --build.
+    image: ghcr.io/rishi0x1/cobweb-market-bot:latest
     build: ./services/bot
     environment:
       HOST: 0.0.0.0
@@ -48,6 +52,8 @@ services:
       - lab
 
   internal-api:
+    # Pulled with `docker compose pull`, or built here from the code with --build.
+    image: ghcr.io/rishi0x1/cobweb-market-internal-api:latest
     build: ./services/internal-api
     environment:
       HOST: 0.0.0.0
