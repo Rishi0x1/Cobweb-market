@@ -26,4 +26,11 @@ module.exports = [
     difficulty: 2,
     description: 'The shop keeps private notes in its database, in a table no page ever shows. The product search might be able to help you find them.',
   },
+  {
+    id: 'xss-stored',
+    name: 'Review bomb',
+    category: 'Cross-site scripting',
+    difficulty: 2,
+    description: 'The admin reads every new review as soon as it\'s posted, and carries this challenge\'s flag in a cookie while doing it. Run the admin bot (npm run bot) and use the request catcher.',
+  },
 ];

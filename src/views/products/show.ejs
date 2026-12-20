@@ -23,6 +23,10 @@
 <section id="reviews" class="reviews">
   <h2>Reviews</h2>
 
+  <% if (notice) { %>
+    <p class="form-success"><%= notice %></p>
+  <% } %>
+
   <% if (average === null) { %>
     <p>No reviews yet.</p>
   <% } else { %>
@@ -38,10 +42,18 @@
           <strong><%= review.username %></strong>
           <span class="review-date"><%= review.created_at.slice(0, 10) %></span>
         </p>
-        <%# The escaping output tag (percent and equals sign) turns < > & " ' into
-            HTML entities, so whatever a reviewer typed is shown as text and can
-            never become tags or scripts. %>
-        <p class="review-body"><%= review.body %></p>
+        <% if (rawReviewHtml) { %>
+          <%# VULNERABLE: the raw output tag (percent and minus sign) copies the
+              review into the page exactly as typed. The browser reads any tags
+              in it as real HTML, so a review can add elements and run scripts
+              in every visitor's browser. %>
+          <div class="review-body"><%- review.body %></div>
+        <% } else { %>
+          <%# SECURE: the escaping output tag (percent and equals sign) turns
+              < > & " ' into HTML entities, so whatever a reviewer typed is shown
+              as text and can never become tags or scripts. %>
+          <p class="review-body"><%= review.body %></p>
+        <% } %>
       </li>
     <% } %>
   </ul>

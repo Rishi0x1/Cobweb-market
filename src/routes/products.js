@@ -5,6 +5,7 @@ const readonlyDb = require('../db/readonly');
 const { requireLogin } = require('../middleware/auth');
 const { parseId } = require('../utils/validation');
 const { isVulnerable, getFlag } = require('../middleware/challenges');
+const { sendBotVisit } = require('../bot');
 
 const router = express.Router();
 
@@ -65,8 +66,22 @@ function averageRating(reviews) {
   return total / reviews.length;
 }
 
-function renderProductPage(res, product, { status = 200, errors = [], values = {} } = {}) {
+function renderProductPage(res, product, { status = 200, errors = [], values = {}, notice = null } = {}) {
   const reviews = listReviews.all(product.id);
+
+  // Decides how show.ejs prints review text. Both versions are in that template.
+  const rawReviewHtml = isVulnerable('xss-stored');
+
+  if (!rawReviewHtml) {
+    // SECURE (second layer): a Content Security Policy tells the browser which
+    // scripts it may run. script-src 'self' allows only script files served
+    // from our own site, so inline <script> blocks and onerror="..." style
+    // attributes are refused. Even if a review ever slipped through unescaped,
+    // its script wouldn't run. object-src 'none' blocks plugins, and
+    // base-uri 'none' stops an injected <base> tag redirecting our script URLs.
+    res.set('Content-Security-Policy', "script-src 'self'; object-src 'none'; base-uri 'none'");
+  }
+
   res.status(status).render('products/show', {
     title: product.name,
     product,
@@ -74,6 +89,8 @@ function renderProductPage(res, product, { status = 200, errors = [], values = {
     average: averageRating(reviews),
     errors,
     values,
+    notice,
+    rawReviewHtml,
   });
 }
 
@@ -102,7 +119,11 @@ router.get('/products/:id', (req, res, next) => {
     // so it reaches the 404 handler.
     return next();
   }
-  renderProductPage(res, product);
+  // ?review=posted only chooses a fixed message; its text is never shown.
+  const notice = req.query.review === 'posted'
+    ? 'Thanks! Your review is live. The shop admin reads every new review within a few seconds.'
+    : null;
+  renderProductPage(res, product, { notice });
 });
 
 router.post('/products/:id/reviews', requireLogin, (req, res, next) => {
@@ -132,13 +153,20 @@ router.post('/products/:id/reviews', requireLogin, (req, res, next) => {
     return renderProductPage(res, product, { status: 400, errors, values: { rating: ratingText, body } });
   }
 
-  // The review is stored exactly as typed. Making it safe to show is the
-  // template's job (<%= escapes it), so the original text is never lost or mangled.
+  // The review is stored exactly as typed, in both modes. Making it safe to
+  // show is the template's job, so the original text is never lost or mangled.
   insertReview.run(product.id, req.user.id, Number(ratingText), body);
+
+  // The admin "reads" every new review: the bot opens this product page as the
+  // admin, carrying the xss-stored flag in a readable cookie. This happens in
+  // both modes; in secure mode the review just can't do anything to the admin.
+  // Not awaited: the visitor shouldn't wait for the bot, and sendBotVisit
+  // reports problems by itself rather than throwing.
+  sendBotVisit(`/products/${product.id}`, 'xss-stored').catch((err) => console.error(err));
 
   // Redirect after a successful POST, so refreshing the page loads it again
   // instead of asking the browser to submit the review a second time.
-  res.redirect(`/products/${product.id}#reviews`);
+  res.redirect(`/products/${product.id}?review=posted#reviews`);
 });
 
 router.get('/search', (req, res) => {
