@@ -12,4 +12,11 @@ module.exports = [
     difficulty: 1,
     description: 'A developer left something on the home page that was only meant for the team. What does the browser receive that it doesn\'t show you?',
   },
+  {
+    id: 'idor-orders',
+    name: 'Order mix-up',
+    category: 'Broken access control',
+    difficulty: 1,
+    description: 'Your orders are private, or so the shop says. The admin has placed an order too, with a delivery note you were never meant to read.',
+  },
 ];

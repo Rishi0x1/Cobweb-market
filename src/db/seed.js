@@ -10,7 +10,7 @@ const bcrypt = require('bcryptjs');
 const db = require('./index');
 const sample = require('./seed-data');
 const { AVATARS_DIR } = require('../uploads');
-const { syncChallenges } = require('../middleware/challenges');
+const { syncChallenges, getFlag } = require('../middleware/challenges');
 
 // bcrypt's cost factor: every +1 doubles the work needed to hash one password.
 // At 12, one hash takes a fraction of a second, which nobody notices when logging in,
@@ -103,6 +103,17 @@ function insertSampleData(users) {
   }
 }
 
+// Puts challenge flags into the sample data. This runs after syncChallenges(),
+// because the flags only exist once the challenge rows have been created.
+function placeFlags() {
+  // idor-orders: the flag is in the delivery note of the admin's order, which
+  // only the admin should ever be able to read.
+  db.prepare(
+    `UPDATE orders SET delivery_note = delivery_note || ' Gate code: ' || ?
+     WHERE user_id = (SELECT id FROM users WHERE role = 'admin')`
+  ).run(getFlag('idor-orders'));
+}
+
 function seedDatabase() {
   // Hash the passwords before touching the database. Hashing is deliberately
   // slow, and there's no reason to keep the database locked while it runs.
@@ -132,6 +143,7 @@ function seedDatabase() {
       // The challenges table was just recreated empty, so every challenge gets
       // a brand-new flag and progress starts again from zero.
       syncChallenges();
+      placeFlags();
 
       // Foreign keys were off while inserting, so check them by hand before
       // committing. This lists every row that points to a row that doesn't exist.
