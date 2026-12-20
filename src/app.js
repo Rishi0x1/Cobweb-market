@@ -4,8 +4,12 @@
 
 const path = require('node:path');
 const express = require('express');
+const cookieParser = require('cookie-parser');
 
 const homeRoutes = require('./routes/home');
+const authRoutes = require('./routes/auth');
+const adminRoutes = require('./routes/admin');
+const { loadUser, requireAdmin } = require('./middleware/auth');
 const { notFound, errorHandler } = require('./middleware/errors');
 
 const app = express();
@@ -23,7 +27,22 @@ app.set('views', path.join(__dirname, 'views'));
 // here and never reaches the route handlers.
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Reads HTML form submissions into req.body.
+// extended: false uses the simple parser, which can't build nested objects
+// from field names like user[role]. We don't need nesting, so we don't allow it.
+// The size limit stops someone tying up the server with a huge request body.
+app.use(express.urlencoded({ extended: false, limit: '10kb' }));
+
+// Reads the Cookie header into req.cookies.
+app.use(cookieParser());
+
+// Works out who is logged in, for every route below.
+app.use(loadUser);
+
 app.use('/', homeRoutes);
+app.use('/', authRoutes);
+// Every route in the admin router sits behind requireAdmin, all in one place.
+app.use('/admin', requireAdmin, adminRoutes);
 
 // These must come last: Express runs middleware in the order it was added,
 // so they only run if nothing above has already answered the request.

@@ -9,5 +9,21 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/">Cobweb Market</a>
+    <nav class="nav">
+      <%# locals.user instead of user: if an error happens before loadUser runs,
+          user was never set, and reading a missing variable would crash the error page. %>
+      <% if (locals.user) { %>
+        <span class="nav-user">Signed in as <strong><%= locals.user.username %></strong></span>
+        <% if (locals.user.role === 'admin') { %>
+          <a href="/admin">Admin</a>
+        <% } %>
+        <form class="nav-logout" method="post" action="/logout">
+          <button type="submit">Log out</button>
+        </form>
+      <% } else { %>
+        <a href="/login">Log in</a>
+        <a href="/signup">Sign up</a>
+      <% } %>
+    </nav>
   </header>
   <main class="container">

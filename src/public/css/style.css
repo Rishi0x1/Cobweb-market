@@ -15,8 +15,81 @@ a {
 }
 
 .site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   padding: 1rem 1.5rem;
   background: #1f2328;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: #d0d4da;
+}
+
+.nav a {
+  color: #ffffff;
+}
+
+.nav-logout {
+  margin: 0;
+}
+
+.nav-logout button {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid #6b7280;
+  border-radius: 4px;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.form-card {
+  max-width: 420px;
+  padding: 1.5rem;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.form-card label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+.form-card input {
+  width: 100%;
+  padding: 0.5rem;
+  margin-top: 0.25rem;
+  border: 1px solid #c4c9d0;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.form-card button {
+  margin-top: 1.25rem;
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  border-radius: 4px;
+  background: #4b3fb5;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.form-error {
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  background: #fdecec;
+  color: #9b1c1c;
+}
+
+ul.form-error {
+  padding-left: 2rem;
 }
 
 .site-header .brand {
