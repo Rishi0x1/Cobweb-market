@@ -33,4 +33,11 @@ module.exports = [
     difficulty: 2,
     description: 'The admin reads every new review as soon as it\'s posted, and carries this challenge\'s flag in a cookie while doing it. Run the admin bot (npm run bot) and use the request catcher.',
   },
+  {
+    id: 'xss-dom',
+    name: 'Highlighter',
+    category: 'Cross-site scripting',
+    difficulty: 3,
+    description: 'Search results can highlight a word for you. The server escapes everything it sends, so how could this go wrong? The admin opens every link reported on the "Report a problem" page.',
+  },
 ];

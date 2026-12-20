@@ -14,6 +14,7 @@ const orderRoutes = require('./routes/orders');
 const profileRoutes = require('./routes/profile');
 const challengeRoutes = require('./routes/challenges');
 const catcherRoutes = require('./routes/catcher');
+const reportRoutes = require('./routes/report');
 const { UPLOADS_DIR } = require('./uploads');
 const { loadUser, requireLogin, requireAdmin } = require('./middleware/auth');
 const { notFound, errorHandler } = require('./middleware/errors');
@@ -71,6 +72,7 @@ app.use('/', productRoutes);
 app.use('/', authRoutes);
 app.use('/', challengeRoutes);
 app.use('/', catcherRoutes);
+app.use('/', reportRoutes);
 // Every route in the admin router sits behind requireAdmin, all in one place.
 app.use('/admin', requireAdmin, adminRoutes);
 // Each of these areas only makes sense for a logged-in user, so the login

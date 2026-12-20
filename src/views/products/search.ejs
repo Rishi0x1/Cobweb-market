@@ -1,16 +1,28 @@
 <%- include('../partials/header') %>
 
-<h1>Search</h1>
+<%# data-highlight-mode tells the browser script (js/search-highlight.js)
+    which version of the banner code to use. %>
+<div id="search-page" data-highlight-mode="<%= highlightMode %>">
+  <h1>Search</h1>
 
-<% if (errorMessage) { %>
-  <p class="form-error"><%= errorMessage %></p>
-<% } else if (q === '') { %>
-  <p>Type something in the search box to find products.</p>
-<% } else if (results.length === 0) { %>
-  <p>No products match <strong><%= q %></strong>.</p>
-<% } else { %>
-  <p><%= results.length %> <%= results.length === 1 ? 'product matches' : 'products match' %> <strong><%= q %></strong>.</p>
-  <%- include('../partials/product-grid', { products: results }) %>
-<% } %>
+  <p id="highlight-banner" class="highlight-banner" hidden></p>
+
+  <% if (errorMessage) { %>
+    <p class="form-error"><%= errorMessage %></p>
+  <% } else if (q === '') { %>
+    <p>Type something in the search box to find products.</p>
+  <% } else if (results.length === 0) { %>
+    <p>No products match <strong><%= q %></strong>.</p>
+  <% } else { %>
+    <p><%= results.length %> <%= results.length === 1 ? 'product matches' : 'products match' %> <strong><%= q %></strong>.</p>
+    <%- include('../partials/product-grid', { products: results }) %>
+  <% } %>
+
+  <p class="search-help">Tip: add <code>#highlight=word</code> to a search link to point out a word
+     when you share it. Found something wrong? <a href="/report">Report a problem</a>.</p>
+</div>
+
+<%# defer runs the script after the page has been parsed, so the elements it looks for exist. %>
+<script src="/js/search-highlight.js" defer></script>
 
 <%- include('../partials/footer') %>

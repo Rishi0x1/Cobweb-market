@@ -374,6 +374,19 @@ a {
   font-size: 0.875rem;
 }
 
+.highlight-banner {
+  padding: 0.6rem 1rem;
+  border-left: 4px solid #b7791f;
+  border-radius: 4px;
+  background: #fff8e6;
+}
+
+.search-help {
+  margin-top: 2rem;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
 .form-card {
   max-width: 420px;
   padding: 1.5rem;

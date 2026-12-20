@@ -200,7 +200,15 @@ router.get('/search', (req, res) => {
     }
   }
 
-  res.render('products/search', { title: 'Search', q, results, errorMessage });
+  const highlightMode = isVulnerable('xss-dom') ? 'vulnerable' : 'secure';
+  if (highlightMode === 'secure') {
+    // SECURE (second layer): the same policy as product pages. Our own
+    // js/search-highlight.js is still allowed, because it's a file from our
+    // own site, but anything injected into the page can't run a script.
+    res.set('Content-Security-Policy', "script-src 'self'; object-src 'none'; base-uri 'none'");
+  }
+
+  res.render('products/search', { title: 'Search', q, results, errorMessage, highlightMode });
 });
 
 module.exports = router;
