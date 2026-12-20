@@ -463,3 +463,10 @@ ul.form-error {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* A checkbox with its label text on the same line. */
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}

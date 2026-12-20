@@ -75,4 +75,11 @@ module.exports = [
     difficulty: 3,
     description: 'WELCOME50 is strictly one per customer, and the checkout checks. Our payment provider takes a moment to answer, though. Loyal customers who manage to use it twice get a reward on their orders page.',
   },
+  {
+    id: 'proto-settings',
+    name: 'Inheritance',
+    category: 'Prototype pollution',
+    difficulty: 4,
+    description: 'Your settings are saved as JSON and merged into what you had before. Nobody has been made a premium member yet, so how could anyone see the /premium page?',
+  },
 ];

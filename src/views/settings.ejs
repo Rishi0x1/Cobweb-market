@@ -1,0 +1,35 @@
+<%- include('partials/header') %>
+
+<h1>Settings</h1>
+
+<section class="form-card">
+  <%# The script sends these as JSON with fetch(); see /js/settings.js. %>
+  <form id="settings-form">
+    <label for="theme">Theme</label>
+    <select id="theme" name="theme">
+      <% for (const theme of ['light', 'dark', 'cobweb']) { %>
+        <option value="<%= theme %>" <%= settings.theme === theme ? 'selected' : '' %>><%= theme %></option>
+      <% } %>
+    </select>
+
+    <label for="language">Language</label>
+    <select id="language" name="language">
+      <% for (const [code, name] of [['en', 'English'], ['fr', 'Français'], ['es', 'Español']]) { %>
+        <option value="<%= code %>" <%= settings.language === code ? 'selected' : '' %>><%= name %></option>
+      <% } %>
+    </select>
+
+    <label class="checkbox-label">
+      <input id="notifications" name="notifications" type="checkbox" <%= settings.notifications === true ? 'checked' : '' %>>
+      Email me about new spiders
+    </label>
+
+    <button type="submit">Save settings</button>
+  </form>
+  <p id="settings-result" class="search-help" role="status"></p>
+  <p class="search-help">Premium members get extra themes. <a href="/premium">See premium</a></p>
+</section>
+
+<script src="/js/settings.js" defer></script>
+
+<%- include('partials/footer') %>

@@ -29,6 +29,15 @@
         <input type="hidden" name="mode" value="<%= challenge.vulnerable ? 'secure' : 'vulnerable' %>">
         <button type="submit">Switch to <%= challenge.vulnerable ? 'secure' : 'vulnerable' %></button>
       </form>
+
+      <% if (challenge.id === 'proto-settings') { %>
+        <form class="inline-form" method="post" action="/challenges/proto-settings/cleanup">
+          <span>Polluted properties on Object.prototype:
+            <strong><%= pollution.length === 0 ? 'none' : pollution.join(', ') %></strong>
+          </span>
+          <button type="submit">Clean up prototype pollution</button>
+        </form>
+      <% } %>
     </li>
   <% } %>
 </ul>

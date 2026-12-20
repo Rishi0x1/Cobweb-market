@@ -15,6 +15,7 @@ const profileRoutes = require('./routes/profile');
 const challengeRoutes = require('./routes/challenges');
 const catcherRoutes = require('./routes/catcher');
 const reportRoutes = require('./routes/report');
+const settingsRoutes = require('./routes/settings');
 const { UPLOADS_DIR } = require('./uploads');
 const { loadUser, requireLogin, requireAdmin } = require('./middleware/auth');
 const { isVulnerable } = require('./middleware/challenges');
@@ -88,6 +89,10 @@ app.use('/admin', requireAdmin, adminRoutes);
 app.use('/cart', requireLogin, cartRoutes);
 app.use('/orders', requireLogin, orderRoutes);
 app.use('/profile', requireLogin, profileRoutes);
+// /settings and /premium. requireLogin is on each of its routes instead of
+// here: mounted at the root, it would also catch unknown URLs and send them
+// to the login page instead of a 404.
+app.use('/', settingsRoutes);
 
 // These must come last: Express runs middleware in the order it was added,
 // so they only run if nothing above has already answered the request.

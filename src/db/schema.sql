@@ -16,6 +16,8 @@ CREATE TABLE users (
   role          TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
   -- Only the random file name the server chose, never a path. NULL means no avatar.
   avatar_filename TEXT,
+  -- Preferences (theme, language, notifications) as a JSON object.
+  settings_json TEXT NOT NULL DEFAULT '{}',
   created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

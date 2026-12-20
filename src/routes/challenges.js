@@ -8,13 +8,27 @@ const express = require('express');
 
 const { findChallenge, setVulnerable, submitFlag, listChallenges } = require('../middleware/challenges');
 const { field } = require('../utils/validation');
+const { listPollution, cleanUpPollution } = require('../lab-guard-prototype');
 
 const router = express.Router();
 
 const MAX_FLAG_LENGTH = 200;
 
 router.get('/challenges', (req, res) => {
-  res.render('challenges', { title: 'Challenges', challenges: listChallenges() });
+  res.render('challenges', {
+    title: 'Challenges',
+    challenges: listChallenges(),
+    // Properties added to Object.prototype by the proto-settings challenge.
+    pollution: listPollution(),
+  });
+});
+
+// Undoes prototype pollution without restarting the server. Switching
+// proto-settings to secure doesn't do this: the secure merge stops NEW
+// pollution, but what's already on Object.prototype stays until removed.
+router.post('/challenges/proto-settings/cleanup', (req, res) => {
+  cleanUpPollution();
+  res.redirect('/challenges#proto-settings');
 });
 
 router.post('/challenges/:id/mode', (req, res, next) => {
