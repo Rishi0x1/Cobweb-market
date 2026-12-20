@@ -3,8 +3,10 @@
 // it a safe place to run an intentionally vulnerable app.
 {
   "name": "Cobweb Market",
-  // Node.js 24 on Debian, maintained by the dev containers project.
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  // Node.js 24 on Debian 12 "bookworm", maintained by the dev containers
+  // project. Pinned to bookworm because the plain ":24" tag moved to Debian 13
+  // "trixie", where the Docker-in-Docker feature below can't install Docker.
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24-bookworm",
   "features": {
     // Runs a Docker engine inside the Codespace, so `docker compose up`
     // starts the app, the admin bot and the internal lab services together.
