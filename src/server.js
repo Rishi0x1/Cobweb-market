@@ -1,4 +1,14 @@
 const app = require('./app');
+const { isDatabaseEmpty, seedDatabase } = require('./db/seed');
+
+// A brand-new install, such as the first `docker compose up`, has no tables yet,
+// and every page that reads the database would crash. Seeding here means the
+// app works from the first start. It never runs again once tables exist, so it
+// can't wipe your data; only `npm run seed` resets an existing database.
+if (isDatabaseEmpty()) {
+  console.log('No database found, so creating one with sample data.');
+  seedDatabase();
+}
 
 // Default to the loopback address so a plain `npm run dev` can only be reached
 // from this computer, never from other machines on the same network.

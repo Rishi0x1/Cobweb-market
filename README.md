@@ -20,6 +20,13 @@ Open http://127.0.0.1:3000. The server restarts on its own when you change a fil
 
 To run it without auto-restart, use `npm start`.
 
+The first start creates the database in `data/cobweb.db` with sample data and
+prints the sample logins. To wipe everything and start again:
+
+```
+npm run seed
+```
+
 ## Run it with Docker
 
 You need Docker with Docker Compose.
@@ -30,12 +37,22 @@ docker compose up --build
 
 Open http://127.0.0.1:3000. Press Ctrl+C to stop it.
 
+The database is kept in a Docker volume, so it survives rebuilds. To reset it
+while the app is running:
+
+```
+docker compose exec app npm run seed
+```
+
+To delete the volume and everything in it, run `docker compose down -v`.
+
 ## Settings
 
 | Variable | Default     | What it does                    |
 | -------- | ----------- | ------------------------------- |
 | `HOST`   | `127.0.0.1` | The address the server listens on |
 | `PORT`   | `3000`      | The port the server listens on  |
+| `DB_PATH` | `data/cobweb.db` | Where the SQLite database file is kept |
 
 Keep `HOST` at `127.0.0.1` when running with npm. Inside Docker it is set to
 `0.0.0.0`, and docker-compose only publishes the port on `127.0.0.1`.

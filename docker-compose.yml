@@ -15,3 +15,11 @@ services:
     # stop signals on to Node, so `docker compose down` stops the app at once
     # instead of waiting 10 seconds and killing it.
     init: true
+    volumes:
+      # Keeps the database outside the container. Rebuilding replaces the
+      # container and everything inside it, but the volume stays, and so does
+      # your data. `docker compose down -v` deletes it.
+      - cobweb-data:/app/data
+
+volumes:
+  cobweb-data:
