@@ -42,7 +42,7 @@ Every entry below quotes both versions and explains the difference.
 | 12 | JWT none algorithm | `jwt-none` | 2 | [Built](#unsigned-and-delivered-jwt-none) |
 | 12 | JWT weak secret | `jwt-weak-secret` | 3 | [Built](#crack-the-seal-jwt-weak-secret) |
 | 13 | SSRF in avatar import | `ssrf-avatar` | 3 | [Built](#long-distance-relationship-ssrf-avatar) |
-| 14 | Coupon race condition | `race-coupon` | 3 | Not built yet |
+| 14 | Coupon race condition | `race-coupon` | 3 | [Built](#double-dip-race-coupon) |
 | 15 | Prototype pollution in settings | `proto-settings` | 4 | Not built yet |
 
 Entries are added here in the milestone that builds each challenge.
@@ -1458,3 +1458,166 @@ sends the request at all.
 - **Don't reflect fetched content or detailed errors** to users.
 - **Test it** with Burp Collaborator (to detect blind SSRF), the list of
   alternative IP spellings above, and redirects from a server you control.
+
+---
+
+## Double dip (`race-coupon`)
+
+**Category:** Business logic · **Difficulty:** 3 ·
+**OWASP Top 10:** A04 Insecure Design · **CWE-367:** Time-of-check Time-of-use (TOCTOU) Race Condition
+
+### 1. The bug in one sentence
+
+Checkout checks "has this customer used WELCOME50?", then waits for the
+payment provider, and only afterwards records the redemption, so many
+checkouts sent at the same moment all pass the check and all get the discount.
+
+### 2. Where it is
+
+`src/routes/cart.js`: `placeOrder()`, using `priceCart()`, `askPaymentProvider()` and `writeOrder()`.
+
+### 3. The vulnerable code
+
+```js
+// VULNERABLE
+const quote = priceCart(userId, couponCode);   // check: no redemption yet?
+if (quote.error) {
+  return quote;
+}
+await askPaymentProvider();                     // ~300 ms gap
+return writeOrderTransaction(userId, quote, deliveryNote);   // use: record it
+```
+
+**Why `await` opens the gap.** Node runs your JavaScript on one thread, one
+piece at a time. Code between two `await`s runs without interruption, but at
+each `await` Node is free to run *other requests* while it waits. So:
+
+```
+request A: check → no redemption ✔ → await payment ...
+request B: check → no redemption ✔ → await payment ...
+request C: check → no redemption ✔ → await payment ...
+request A: ... write order + redemption
+request B: ... write order + redemption    ← the check B did is now out of date
+request C: ... write order + redemption
+```
+
+Each check was true **when it ran**, and false by the time its result was
+used. That's TOCTOU: time of check to time of use.
+
+Two other details make it worse:
+
+- The table `coupon_redemptions` has **no `UNIQUE (coupon_id, user_id)`**
+  constraint, so the database happily stores duplicates.
+- `writeOrder` uses the `quote` (cart items and price) worked out **before**
+  the wait, so even after the first request empties the cart, the others still
+  write full orders from the old snapshot.
+
+### 4. Why it happens
+
+- **Code is tested one request at a time**, where it's always correct.
+- **Something slow sits between the check and the write:** a payment API,
+  fraud check, email, or just a second database round-trip in a server that
+  handles requests concurrently.
+- **"Read, decide, write" is the natural way to write code.** Limits on
+  coupons, gift cards, balances, votes, invitations and "one free trial" are all
+  typically written like this.
+- **Application checks without database guarantees:** there's no unique
+  constraint, row lock or conditional update to catch what the code missed.
+
+### 5. How it's exploited
+
+<details>
+<summary>Spoiler: the exploit</summary>
+
+1. Log in as a user who hasn't used WELCOME50 (bob, or a new account).
+2. Put something in your cart.
+3. Capture `POST /cart/checkout` with `coupon=WELCOME50` in Burp, and **don't** let it through yet (or drop it).
+4. In Repeater, duplicate the tab about 20 times (right-click → *Duplicate tab*,
+   or add them all to a **tab group**).
+5. Choose **Send group in parallel (single-packet attack)** from the send
+   button's menu. Burp sends all 20 requests so they arrive at the server at the
+   same instant.
+6. Several responses are `302` redirects to new orders instead of
+   "already used". Open `/orders`: you'll see several discounted orders, and the
+   loyal-customer notice with the flag.
+
+Without Burp, a shell loop with `curl ... &` or `xargs -P 20` also works here,
+because the gap is a generous 300 ms. Real races are often a few milliseconds
+wide, which is why the single-packet attack matters.
+
+**Turbo Intruder** (a Burp extension) has a `race-single-packet-attack.py`
+template that does the same with hundreds of requests.
+
+</details>
+
+### 6. Impact
+
+- **Money:** coupons, gift cards and referral bonuses redeemed many times;
+  withdrawals larger than the balance; one payment buying many items.
+- **Limits bypassed:** rate limits, "one vote per person", free-trial limits,
+  stock limits (selling items you don't have).
+- **Security checks:** 2FA codes or password reset tokens used several times
+  before they're marked as used.
+
+Since PortSwigger's 2023 research *"Smashing the state machine"* introduced the
+single-packet attack, these bugs are much easier to trigger reliably, and are
+regularly reported and paid in bug bounties.
+
+### 7. The fix
+
+```js
+// SECURE
+await askPaymentProvider();
+return checkAndWriteOrderTransaction(userId, couponCode, deliveryNote);
+
+const checkAndWriteOrderTransaction = db.transaction((userId, couponCode, deliveryNote) => {
+  const quote = priceCart(userId, couponCode);   // check
+  if (quote.error) {
+    return quote;
+  }
+  return writeOrder(userId, quote, deliveryNote); // use, with nothing in between
+});
+```
+
+The check and the writes run inside **one synchronous transaction, with no
+`await` between them**. better-sqlite3 is synchronous, so while that function
+runs, Node can't run any other request. There's no gap for another checkout to
+slip into. The second checkout only gets its turn after the first has
+committed: the redemption exists and the cart is empty, so its check fails.
+
+**Why it blocks the attack:** of 20 parallel checkouts, exactly one succeeds.
+The other 19 get "Your cart is empty" or "You have already used that coupon".
+
+This works because this app is one Node process with a synchronous database.
+Production systems usually have many processes and a networked database, so
+they need the database itself to enforce the rule (next section).
+
+### 8. Fixing it in production
+
+- **Let the database enforce the rule.** Add a unique constraint:
+
+  ```sql
+  CREATE UNIQUE INDEX one_redemption_per_user ON coupon_redemptions (coupon_id, user_id);
+  ```
+
+  Then a second insert fails, however the requests are timed. Catch the
+  error and show "already used". This is the strongest fix, because it holds
+  across every server and every code path.
+- **Use atomic conditional updates** for counters and balances, instead of
+  read-then-write:
+
+  ```sql
+  UPDATE gift_cards SET balance = balance - ? WHERE id = ? AND balance >= ?
+  ```
+
+  and check that exactly one row changed.
+- **Lock what you check:** `SELECT ... FOR UPDATE` in PostgreSQL or MySQL
+  inside a transaction, or a serializable transaction isolation level.
+- **Reserve first, then do the slow work:** record the redemption (with the
+  unique constraint) *before* calling the payment provider, and release it if
+  payment fails.
+- **Idempotency keys:** payment APIs like Stripe's accept a key per checkout,
+  so retries and duplicates don't create a second charge.
+- **Test for it:** Burp Repeater's "Send group in parallel", Turbo Intruder,
+  and in code review look for any `await` (or network call) between a check and
+  the write that depends on it.

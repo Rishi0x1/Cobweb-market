@@ -2,6 +2,13 @@
 
 <h1>Your orders</h1>
 
+<% if (loyaltyFlag) { %>
+  <p class="form-success">
+    Wow, you used the same one-time coupon <%= couponUses %> times. Here's your
+    loyal customer reward: <code><%= loyaltyFlag %></code>
+  </p>
+<% } %>
+
 <% if (orders.length === 0) { %>
   <p>You haven't placed any orders yet.</p>
 <% } else { %>

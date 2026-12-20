@@ -5,7 +5,7 @@ const express = require('express');
 
 const db = require('../db');
 const { parseId } = require('../utils/validation');
-const { isVulnerable } = require('../middleware/challenges');
+const { isVulnerable, getFlag } = require('../middleware/challenges');
 
 const router = express.Router();
 
@@ -46,8 +46,23 @@ const listOrderItems = db.prepare(
    ORDER BY order_items.id`
 );
 
+// The most times this user has redeemed any one coupon. Every coupon is meant
+// to be used once per customer, so anything above 1 means the race was won.
+const mostRedemptionsOfOneCoupon = db.prepare(
+  `SELECT COALESCE(MAX(times), 0) AS times FROM (
+     SELECT COUNT(*) AS times FROM coupon_redemptions WHERE user_id = ? GROUP BY coupon_id
+   )`
+);
+
 router.get('/', (req, res) => {
-  res.render('orders/index', { title: 'Your orders', orders: listOrders.all(req.user.id) });
+  const { times } = mostRedemptionsOfOneCoupon.get(req.user.id);
+  res.render('orders/index', {
+    title: 'Your orders',
+    orders: listOrders.all(req.user.id),
+    // The race-coupon flag, for anyone who used a one-time coupon more than once.
+    loyaltyFlag: times > 1 ? getFlag('race-coupon') : null,
+    couponUses: times,
+  });
 });
 
 router.get('/:id', (req, res, next) => {

@@ -68,4 +68,11 @@ module.exports = [
     difficulty: 3,
     description: 'You can import your avatar from a link, and the shop fetches it for you. Somewhere on the shop\'s internal network, a stock service with an admin area trusts every request that comes from inside.',
   },
+  {
+    id: 'race-coupon',
+    name: 'Double dip',
+    category: 'Business logic',
+    difficulty: 3,
+    description: 'WELCOME50 is strictly one per customer, and the checkout checks. Our payment provider takes a moment to answer, though. Loyal customers who manage to use it twice get a reward on their orders page.',
+  },
 ];

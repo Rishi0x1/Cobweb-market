@@ -5,6 +5,7 @@ const express = require('express');
 
 const db = require('../db');
 const { field, parseId } = require('../utils/validation');
+const { isVulnerable } = require('../middleware/challenges');
 
 const router = express.Router();
 
@@ -67,15 +68,12 @@ function renderCart(req, res, { status = 200, error = null, values = {} } = {}) 
   });
 }
 
-// The whole checkout runs inside one transaction: either every step happens
-// (order saved, items saved, coupon recorded, cart emptied) or none of them do.
-// db.transaction() turns this function into one that runs between BEGIN and
-// COMMIT, and rolls everything back if it throws.
-//
-// better-sqlite3 is synchronous and this function never awaits, so no other
-// request can run in the middle of it. The coupon check and the coupon record
-// happen with nothing in between, which is what stops a coupon being used twice.
-const placeOrder = db.transaction((userId, couponCode, deliveryNote) => {
+// How long the pretend payment provider takes to answer.
+const PAYMENT_DELAY_MS = 300;
+
+// Step 1 of checkout: read the cart, check the coupon and work out the price.
+// Returns { error } or a "quote" for writeOrder().
+function priceCart(userId, couponCode) {
   // Prices come from the products table, right now. Nothing price-related is
   // read from the request, so editing a request in Burp can't change what you pay.
   const items = listCartItems.all(userId);
@@ -92,6 +90,7 @@ const placeOrder = db.transaction((userId, couponCode, deliveryNote) => {
     if (!coupon) {
       return { error: 'That coupon code is not valid.' };
     }
+    // The "time of check": is there already a redemption for this user?
     if (findRedemption.get(coupon.id, userId)) {
       return { error: 'You have already used that coupon.' };
     }
@@ -99,7 +98,14 @@ const placeOrder = db.transaction((userId, couponCode, deliveryNote) => {
     discount = Math.round((subtotal * coupon.percent_off) / 100);
   }
 
-  const total = subtotal - discount;
+  return { items, coupon, subtotal, discount, total: subtotal - discount };
+}
+
+// Step 3 of checkout: save the order, its items and the coupon redemption, and
+// empty the cart. Always run inside a transaction (see below), so either every
+// write happens or none of them do.
+function writeOrder(userId, quote, deliveryNote) {
+  const { items, coupon, subtotal, discount, total } = quote;
   const order = insertOrder.run(userId, coupon ? coupon.id : null, subtotal, discount, total, deliveryNote);
   const orderId = order.lastInsertRowid;
 
@@ -108,14 +114,59 @@ const placeOrder = db.transaction((userId, couponCode, deliveryNote) => {
     insertOrderItem.run(orderId, item.product_id, item.quantity, item.price_cents);
   }
 
+  // The "time of use": the redemption is recorded only now.
   if (coupon) {
     insertRedemption.run(coupon.id, userId, orderId);
   }
 
   clearCart.run(userId);
-
   return { orderId };
+}
+
+// Step 2 of checkout: pretend to ask a payment provider to take the money.
+// Real providers answer over the network, which takes a while. While this
+// await waits, Node handles other requests, including other checkouts by the
+// same user.
+function askPaymentProvider() {
+  return new Promise((resolve) => setTimeout(resolve, PAYMENT_DELAY_MS));
+}
+
+// db.transaction() wraps a function so it runs between BEGIN and COMMIT, and
+// rolls everything back if it throws. better-sqlite3 is synchronous, so while
+// a transaction function runs, no other request can run at all.
+const writeOrderTransaction = db.transaction(writeOrder);
+
+const checkAndWriteOrderTransaction = db.transaction((userId, couponCode, deliveryNote) => {
+  const quote = priceCart(userId, couponCode);
+  if (quote.error) {
+    return quote;
+  }
+  return writeOrder(userId, quote, deliveryNote);
 });
+
+async function placeOrder(userId, couponCode, deliveryNote) {
+  if (isVulnerable('race-coupon')) {
+    // VULNERABLE: check first, wait for the payment provider, then write.
+    // Twenty checkouts sent at the same moment all run their check while no
+    // redemption exists yet, all pass, all wait together, and then all write
+    // an order with the discount. The check was true when it ran, but no
+    // longer true when the result was used ("time of check to time of use").
+    const quote = priceCart(userId, couponCode);
+    if (quote.error) {
+      return quote;
+    }
+    await askPaymentProvider();
+    return writeOrderTransaction(userId, quote, deliveryNote);
+  }
+
+  // SECURE: the slow step happens first, then the check and the writes run
+  // together in one synchronous transaction, with no await between them. No
+  // other request can run in that gap, because there is no gap: the second
+  // checkout only gets its turn after the first has recorded its redemption
+  // (and emptied the cart), so its check fails.
+  await askPaymentProvider();
+  return checkAndWriteOrderTransaction(userId, couponCode, deliveryNote);
+}
 
 router.get('/', (req, res) => {
   renderCart(req, res);
@@ -156,7 +207,7 @@ router.post('/items/:productId/remove', (req, res) => {
   res.redirect('/cart');
 });
 
-router.post('/checkout', (req, res) => {
+router.post('/checkout', async (req, res) => {
   const couponCode = field(req.body, 'coupon');
   const deliveryNote = field(req.body, 'delivery_note');
 
@@ -168,7 +219,7 @@ router.post('/checkout', (req, res) => {
     });
   }
 
-  const result = placeOrder(req.user.id, couponCode, deliveryNote);
+  const result = await placeOrder(req.user.id, couponCode, deliveryNote);
 
   if (result.error) {
     return renderCart(req, res, {
