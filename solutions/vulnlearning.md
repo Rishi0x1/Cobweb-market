@@ -29,6 +29,78 @@ Every entry below quotes both versions and explains the difference.
 8. **Fixing it in production**: what a real team does beyond the one-line fix,
    such as extra layers of defence, how to find the same bug elsewhere, and how to test for it.
 
+## Before you start
+
+### Running the lab
+
+There are two ways to run Cobweb Market, and the exploit steps work the same
+in both. The only difference is which helper programs you start yourself.
+
+| | Plain npm (on your computer) | Docker (on your computer or in a Codespace) |
+| --- | --- | --- |
+| Start it | `npm run dev` | `docker compose up` |
+| The admin bot (XSS and upload challenges) | Run `npm run bot` in a second terminal | Already running, nothing to do |
+| The internal services (SSRF challenge) | Run `npm run lab` in a third terminal | Already running, nothing to do |
+| Shop address | http://127.0.0.1:3000 | http://127.0.0.1:3000, or the forwarded address in a Codespace |
+
+`npm run seed` (or deleting the Docker volume) resets everything: new random
+flags, fresh sample data and no solved challenges.
+
+**Sample accounts:** `alice` / `alice-loves-spiders` and `bob` /
+`bob-builds-webs`. The admin's password is random and never shown; getting
+into the admin account is part of the challenges.
+
+### Tools
+
+- **Your browser's DevTools** (F12). The **Elements** tab shows the page as
+  the browser built it, **Network** shows every request and response,
+  **Application → Cookies** shows and edits cookies, and **Sources** shows the
+  JavaScript files. Ctrl+U shows the raw HTML the server sent.
+- **Burp Suite Community Edition**, a proxy that sits between your browser and
+  the app so you can see, change and resend requests. Use **Proxy → Open
+  browser**, which opens a browser already set up to go through Burp. The parts
+  used most here are **Proxy → HTTP history**, **Repeater** (edit and resend
+  one request), **Intruder** (send many variations), **Decoder**, and the
+  extensions **JWT Editor** and **DOM Invader**.
+- **A terminal** with `curl` (or PowerShell's `Invoke-WebRequest`) for quick requests.
+
+**In a Codespace,** the forwarded address (`https://<name>-3000.app.github.dev`)
+asks for your GitHub login, so Burp running on your own computer can't easily
+use it. Two options that always work:
+
+1. Use DevTools in your normal browser. In the **Network** tab, right-click a
+   request and choose **Copy → Copy as fetch** (or **Copy as cURL**), change it,
+   and paste it into the **Console** (or a terminal) to resend it.
+2. Use `curl` in the Codespace's own terminal against `http://127.0.0.1:3000`,
+   which is the app itself, with no GitHub login in the way.
+
+### The request catcher and the admin bot
+
+Several challenges need you to get something out of **someone else's**
+browser: the admin bot's. The bot is a real headless Chrome that logs in as the
+admin and opens pages when the shop asks it to. It carries a readable cookie
+called `flag` holding that challenge's flag, so if your script runs in its
+browser, it can read `document.cookie` and send it somewhere you can see.
+
+That somewhere is the **request catcher** at `/catcher`. Every request to
+`/catcher/<anything>` is recorded there with its path, query string, body and
+a few headers. The bot can't reach any other site (the lab network has no
+internet), so the catcher is where stolen data has to go. The **Send the bot a
+test visit** button checks that the bot is running.
+
+Flags arrive URL-encoded, such as `flag%3DCOBWEB%7Babc123%7D`. `%3D` is `=`,
+`%7B` is `{` and `%7D` is `}`, so that reads `flag=COBWEB{abc123}`. Burp's
+Decoder (**Decode as → URL**) or the Console's
+`decodeURIComponent('...')` decode it for you.
+
+### Solving a challenge, then checking the fix
+
+1. Find the flag (`COBWEB{...}`) and submit it on **Scoreboard**.
+2. On **Challenges**, switch that challenge to **Secure**.
+3. Run exactly the same attack again. It should fail, and the
+   "Why it blocks the attack" part of the entry explains why.
+4. Switch it back to **Vulnerable** whenever you want to practise again.
+
 ## Challenges
 
 | Milestone | Challenge | Id | Difficulty | Status |
@@ -444,8 +516,14 @@ product name and description are columns 2 and 3.
 ```
 
 Extra "products" appear, named after each table, with their `CREATE TABLE`
-statements as the description. One of them is `secret_notes`, with columns
-`id`, `title`, `body`.
+statements as the description. They look like ordinary product cards. The
+description is hidden on phone-sized windows, so use a wide window, or read
+the raw HTML with Ctrl+U. Column 1 becomes the card's id: it decides the link
+and the picture, so `1` borrows the Spider's Silk picture, and a value that
+isn't a product id (such as `'x'`) gets a placeholder picture. Column 4 becomes
+the price in cents, which is why `1` shows as $0.01.
+
+One of the tables is `secret_notes`, with columns `id`, `title` and `body`.
 
 **5. Read the table.**
 
@@ -615,7 +693,7 @@ once for the person who wrote it.
 <details>
 <summary>Spoiler: the exploit</summary>
 
-1. Start the bot in a second terminal: `npm run bot`.
+1. Make sure the bot is running: `npm run bot` in a second terminal with npm (in Docker or a Codespace it already runs).
 2. Log in as alice and open any product.
 3. Check the bug: post a review containing `<b>hello</b>`. In vulnerable
    mode it shows in **bold**, so HTML is being interpreted.
@@ -965,7 +1043,7 @@ directly, which is exactly what the admin does to "review" it.
 <details>
 <summary>Spoiler: the exploit</summary>
 
-1. Start the bot: `npm run bot`.
+1. Make sure the bot is running: `npm run bot` with npm (in Docker or a Codespace it already runs).
 2. Make a file called `cat.png.html` with this content:
 
    ```html
@@ -1154,8 +1232,9 @@ if (alg.toLowerCase() === 'none' && decoded.payload && typeof decoded.payload ==
 
    Burp's **JWT Editor** extension does this in one click with its
    "none Signing Algorithm" attack.
-4. Replace your `session` cookie with it and open `/admin`. The navbar says
-   "Signed in as admin", and the staff notice shows the `jwt-none` flag.
+4. Replace your `session` cookie with it (DevTools → Application → Cookies:
+   double-click the value and paste) and open `/admin`. The header now says
+   "Hello, admin", and the staff notice shows the `jwt-none` flag.
 5. Try `/admin/vault`: it still refuses, because it insists on a real signature.
 
 </details>
@@ -1384,13 +1463,18 @@ server's position.
    (`http://127.0.0.1:4101/avatars/web.png`, or `http://cdn:4101/...` in
    Docker). It works, so the server fetches links for you.
 3. Point it at something that isn't an image, like the shop's own home page
-   `http://127.0.0.1:3000/`. The error shows the reply. That's your read primitive.
+   `http://127.0.0.1:3000/` (in Docker or a Codespace, use the CDN's front
+   page `http://cdn:4101/` instead: there the lab guard only allows addresses on
+   the lab network, so `127.0.0.1` is refused; the CDN answers its front page
+   with a plain `404 not found`, which is enough to see the idea). The error shows the reply.
+   That's your read primitive: the server fetches a page and shows you what it got.
 4. Find the internal service. Try ports near the CDN's: `http://127.0.0.1:4100/`.
    (In Docker: `http://internal-api:4100/`. The CDN alias `cdn` is the same
    container, so `http://cdn:4100/` works too.) `ECONNREFUSED` means nothing
    is there. Burp Intruder over a range of ports finds it quickly.
 5. The service lists its endpoints: `/` → `/admin` → `/admin/flag`.
-6. Import `http://127.0.0.1:4100/admin/flag`. The reply contains the flag.
+6. Import `http://127.0.0.1:4100/admin/flag` (Docker: `http://internal-api:4100/admin/flag`).
+   The reply contains the flag.
    (`/admin/config` shows the kind of fake secret an attacker would also grab.)
 
 </details>
