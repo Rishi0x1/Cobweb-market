@@ -20,6 +20,9 @@
           user was never set, and reading a missing variable would crash the error page. %>
       <% if (locals.user) { %>
         <span class="nav-user">Signed in as <strong><%= locals.user.username %></strong></span>
+        <a href="/cart">Cart</a>
+        <a href="/orders">Orders</a>
+        <a href="/profile">Profile</a>
         <% if (locals.user.role === 'admin') { %>
           <a href="/admin">Admin</a>
         <% } %>

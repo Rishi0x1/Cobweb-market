@@ -14,6 +14,8 @@ CREATE TABLE users (
   -- Without the CHECK, any text could end up here, such as a typo like 'admn'
   -- that the code would then treat as neither role.
   role          TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+  -- Only the random file name the server chose, never a path. NULL means no avatar.
+  avatar_filename TEXT,
   created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

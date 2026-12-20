@@ -53,6 +53,7 @@ To delete the volume and everything in it, run `docker compose down -v`.
 | `HOST`   | `127.0.0.1` | The address the server listens on |
 | `PORT`   | `3000`      | The port the server listens on  |
 | `DB_PATH` | `data/cobweb.db` | Where the SQLite database file is kept |
+| `UPLOADS_DIR` | `uploads` | Where uploaded avatars are kept |
 | `JWT_SECRET` | generated | The key that signs login tokens. At least 32 characters. If unset, a random one is created on first start and saved in `data/jwt-secret` |
 
 Keep `HOST` at `127.0.0.1` when running with npm. Inside Docker it is set to

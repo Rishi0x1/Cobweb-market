@@ -176,6 +176,96 @@ a {
   cursor: pointer;
 }
 
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+
+.inline-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.inline-form input[type="number"] {
+  width: 4.5rem;
+  padding: 0.3rem;
+  font: inherit;
+}
+
+.inline-form button,
+.form-card form button {
+  padding: 0.35rem 0.9rem;
+  border: 0;
+  border-radius: 4px;
+  background: #4b3fb5;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cart-subtotal {
+  font-size: 1.1rem;
+  text-align: right;
+}
+
+.checkout-form {
+  margin-left: auto;
+}
+
+.checkout-form textarea {
+  width: 100%;
+  padding: 0.5rem;
+  margin-top: 0.25rem;
+  border: 1px solid #c4c9d0;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.order-totals {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: 0.25rem 2rem;
+  margin-left: auto;
+  width: max-content;
+}
+
+.order-totals dd {
+  margin: 0;
+  text-align: right;
+}
+
+.delivery-note {
+  white-space: pre-wrap;
+}
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.avatar {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.form-success {
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  background: #e7f6ec;
+  color: #1e6b3a;
+}
+
 .form-card {
   max-width: 420px;
   padding: 1.5rem;

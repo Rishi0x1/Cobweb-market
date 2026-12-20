@@ -21,10 +21,11 @@ RUN npm ci --omit=dev
 COPY src ./src
 
 # The app runs as "node" below, which can't write anywhere in /app. Create the
-# database folder now, while we're still root, and give it to that user.
-# docker-compose mounts a volume here; the first time an empty volume is
-# mounted, Docker copies this folder's owner into it, so "node" can write there too.
-RUN mkdir -p /app/data && chown node:node /app/data
+# database and upload folders now, while we're still root, and give them to
+# that user. docker-compose mounts a volume on each; the first time an empty
+# volume is mounted, Docker copies the folder's owner into it, so "node" can
+# write there too.
+RUN mkdir -p /app/data /app/uploads && chown node:node /app/data /app/uploads
 
 # The official Node image includes a non-root user called "node". If the app
 # is ever compromised, the attacker only gets this user's limited rights.

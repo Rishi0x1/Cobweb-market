@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 
 const db = require('../db');
 const { setSessionCookie, clearSessionCookie } = require('../auth/tokens');
+const { field, isValidEmail } = require('../utils/validation');
 
 const router = express.Router();
 
@@ -19,14 +20,6 @@ const DUMMY_HASH = bcrypt.hashSync(crypto.randomBytes(32).toString('hex'), BCRYP
 const findUserForLogin = db.prepare('SELECT id, password_hash FROM users WHERE username = ?');
 const insertUser = db.prepare('INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)');
 
-// Form fields arrive as text, but a request can be crafted to send a field
-// twice (?username=a&username=b), which arrives as an array. Treating anything
-// that isn't a string as empty means the code below only ever sees strings.
-function field(body, name) {
-  const value = body[name];
-  return typeof value === 'string' ? value.trim() : '';
-}
-
 function validateSignup({ username, email, password }) {
   const errors = [];
 
@@ -36,9 +29,7 @@ function validateSignup({ username, email, password }) {
     errors.push('Username must be 3 to 20 letters, digits or underscores.');
   }
 
-  // Only a basic shape check: something@something.something. Fully validating
-  // email addresses is famously hard; real sites send a confirmation link instead.
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!isValidEmail(email)) {
     errors.push('Enter a valid email address.');
   }
 

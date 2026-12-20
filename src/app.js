@@ -9,7 +9,11 @@ const cookieParser = require('cookie-parser');
 const productRoutes = require('./routes/products');
 const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
-const { loadUser, requireAdmin } = require('./middleware/auth');
+const cartRoutes = require('./routes/cart');
+const orderRoutes = require('./routes/orders');
+const profileRoutes = require('./routes/profile');
+const { UPLOADS_DIR } = require('./uploads');
+const { loadUser, requireLogin, requireAdmin } = require('./middleware/auth');
 const { notFound, errorHandler } = require('./middleware/errors');
 
 const app = express();
@@ -32,6 +36,23 @@ app.locals.formatPrice = (cents) => `$${(cents / 100).toFixed(2)}`;
 // here and never reaches the route handlers.
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Uploaded files are served with extra headers, because their contents came
+// from users, not from us.
+app.use('/uploads', express.static(UPLOADS_DIR, {
+  // Never list a folder's contents.
+  index: false,
+  setHeaders(res) {
+    // Use the Content-Type we send (decided by the extension we chose) and
+    // never guess one from the file's contents. Without this, some browsers
+    // could "sniff" HTML inside a file and run it as a web page.
+    res.set('X-Content-Type-Options', 'nosniff');
+    // If a file were ever opened as a page anyway, this allows nothing to load
+    // or run, and sandbox treats it as coming from a separate, unknown site,
+    // so it couldn't touch our cookies or pages.
+    res.set('Content-Security-Policy', "default-src 'none'; sandbox");
+  },
+}));
+
 // Reads HTML form submissions into req.body.
 // extended: false uses the simple parser, which can't build nested objects
 // from field names like user[role]. We don't need nesting, so we don't allow it.
@@ -48,6 +69,11 @@ app.use('/', productRoutes);
 app.use('/', authRoutes);
 // Every route in the admin router sits behind requireAdmin, all in one place.
 app.use('/admin', requireAdmin, adminRoutes);
+// Each of these areas only makes sense for a logged-in user, so the login
+// check is applied once to the whole router.
+app.use('/cart', requireLogin, cartRoutes);
+app.use('/orders', requireLogin, orderRoutes);
+app.use('/profile', requireLogin, profileRoutes);
 
 // These must come last: Express runs middleware in the order it was added,
 // so they only run if nothing above has already answered the request.

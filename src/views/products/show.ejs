@@ -6,6 +6,18 @@
   <h1><%= product.name %></h1>
   <p class="product-price"><%= formatPrice(product.price_cents) %></p>
   <p><%= product.description %></p>
+
+  <% if (locals.user) { %>
+    <%# Only the product and how many. The price is never sent from the browser. %>
+    <form class="inline-form" method="post" action="/cart/items">
+      <input type="hidden" name="product_id" value="<%= product.id %>">
+      <label for="quantity">Quantity</label>
+      <input id="quantity" name="quantity" type="number" min="1" max="99" value="1">
+      <button type="submit">Add to cart</button>
+    </form>
+  <% } else { %>
+    <p><a href="/login">Log in</a> to buy this.</p>
+  <% } %>
 </article>
 
 <section id="reviews" class="reviews">

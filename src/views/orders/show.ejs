@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+
+<p><a href="/orders">&larr; All orders</a></p>
+
+<h1>Order #<%= order.id %></h1>
+<p>Placed on <%= order.created_at.slice(0, 10) %>.</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Product</th>
+      <th>Price paid</th>
+      <th>Quantity</th>
+      <th>Line total</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% for (const item of items) { %>
+      <tr>
+        <td><a href="/products/<%= item.product_id %>"><%= item.name %></a></td>
+        <td><%= formatPrice(item.unit_price_cents) %></td>
+        <td><%= item.quantity %></td>
+        <td><%= formatPrice(item.unit_price_cents * item.quantity) %></td>
+      </tr>
+    <% } %>
+  </tbody>
+</table>
+
+<dl class="order-totals">
+  <dt>Subtotal</dt>
+  <dd><%= formatPrice(order.subtotal_cents) %></dd>
+  <% if (order.discount_cents > 0) { %>
+    <dt>Discount<% if (order.coupon_code) { %> (<%= order.coupon_code %>)<% } %></dt>
+    <dd>&minus;<%= formatPrice(order.discount_cents) %></dd>
+  <% } %>
+  <dt>Total</dt>
+  <dd><strong><%= formatPrice(order.total_cents) %></strong></dd>
+</dl>
+
+<h2>Delivery note</h2>
+<p class="delivery-note"><%= order.delivery_note || 'None' %></p>
+
+<%- include('../partials/footer') %>

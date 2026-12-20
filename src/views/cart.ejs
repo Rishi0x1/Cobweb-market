@@ -1,0 +1,62 @@
+<%- include('partials/header') %>
+
+<h1>Your cart</h1>
+
+<% if (error) { %>
+  <p class="form-error"><%= error %></p>
+<% } %>
+
+<% if (items.length === 0) { %>
+  <p>Your cart is empty. <a href="/">Browse the shop</a>.</p>
+<% } else { %>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Line total</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% for (const item of items) { %>
+        <tr>
+          <td><a href="/products/<%= item.product_id %>"><%= item.name %></a></td>
+          <td><%= formatPrice(item.price_cents) %></td>
+          <td>
+            <form class="inline-form" method="post" action="/cart/items/<%= item.product_id %>">
+              <input type="number" name="quantity" min="1" max="99" value="<%= item.quantity %>"
+                     aria-label="Quantity of <%= item.name %>">
+              <button type="submit">Update</button>
+            </form>
+          </td>
+          <td><%= formatPrice(item.price_cents * item.quantity) %></td>
+          <td>
+            <form class="inline-form" method="post" action="/cart/items/<%= item.product_id %>/remove">
+              <button type="submit">Remove</button>
+            </form>
+          </td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+
+  <p class="cart-subtotal">Subtotal: <strong><%= formatPrice(subtotal) %></strong></p>
+
+  <%# Nothing in this form says what anything costs. The server works out
+      every price from the database when the order is placed. %>
+  <form class="checkout-form form-card" method="post" action="/cart/checkout">
+    <h2>Checkout</h2>
+
+    <label for="coupon">Coupon code (optional)</label>
+    <input id="coupon" name="coupon" type="text" maxlength="40" value="<%= values.coupon || '' %>">
+
+    <label for="delivery_note">Delivery note (optional)</label>
+    <textarea id="delivery_note" name="delivery_note" rows="2" maxlength="200"><%= values.delivery_note || '' %></textarea>
+
+    <button type="submit">Place order</button>
+  </form>
+<% } %>
+
+<%- include('partials/footer') %>

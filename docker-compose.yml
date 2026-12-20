@@ -20,6 +20,8 @@ services:
       # container and everything inside it, but the volume stays, and so does
       # your data. `docker compose down -v` deletes it.
       - cobweb-data:/app/data
+      - cobweb-uploads:/app/uploads
 
 volumes:
   cobweb-data:
+  cobweb-uploads:

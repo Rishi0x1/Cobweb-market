@@ -2,6 +2,7 @@ const express = require('express');
 
 const db = require('../db');
 const { requireLogin } = require('../middleware/auth');
+const { parseId } = require('../utils/validation');
 
 const router = express.Router();
 
@@ -39,13 +40,6 @@ const MAX_REVIEW_LENGTH = 1000;
 // the search doing what the user meant.
 function escapeLike(text) {
   return text.replace(/[\\%_]/g, '\\$&');
-}
-
-// Route parameters are always text, and "/products/abc" or "/products/-1"
-// reach the route just as easily as "/products/3". Accept only a positive
-// whole number, and treat anything else as a page that doesn't exist.
-function parseId(value) {
-  return /^[1-9][0-9]{0,9}$/.test(value) ? Number(value) : null;
 }
 
 function averageRating(reviews) {

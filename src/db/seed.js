@@ -9,6 +9,7 @@ const bcrypt = require('bcryptjs');
 
 const db = require('./index');
 const sample = require('./seed-data');
+const { AVATARS_DIR } = require('../uploads');
 
 // bcrypt's cost factor: every +1 doubles the work needed to hash one password.
 // At 12, one hash takes a fraction of a second, which nobody notices when logging in,
@@ -139,6 +140,12 @@ function seedDatabase() {
   } finally {
     // Runs whether the reset worked or not, so the connection never stays unprotected.
     db.pragma('foreign_keys = ON');
+  }
+
+  // The new database has no record of the old avatars, so delete the files too.
+  // Only the avatars folder is emptied, never the uploads folder above it.
+  for (const name of fs.readdirSync(AVATARS_DIR)) {
+    fs.rmSync(path.join(AVATARS_DIR, name), { force: true });
   }
 
   console.log(
