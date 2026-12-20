@@ -39,8 +39,8 @@ Every entry below quotes both versions and explains the difference.
 | 9 | Stored XSS in reviews | `xss-stored` | 2 | [Built](#review-bomb-xss-stored) |
 | 10 | DOM XSS in search highlighting | `xss-dom` | 3 | [Built](#highlighter-xss-dom) |
 | 11 | Avatar upload bypass | `upload-avatar` | 3 | [Built](#picture-perfect-upload-avatar) |
-| 12 | JWT none algorithm | `jwt-none` | 2 | Not built yet |
-| 12 | JWT weak secret | `jwt-weak-secret` | 3 | Not built yet |
+| 12 | JWT none algorithm | `jwt-none` | 2 | [Built](#unsigned-and-delivered-jwt-none) |
+| 12 | JWT weak secret | `jwt-weak-secret` | 3 | [Built](#crack-the-seal-jwt-weak-secret) |
 | 13 | SSRF in avatar import | `ssrf-avatar` | 3 | Not built yet |
 | 14 | Coupon race condition | `race-coupon` | 3 | Not built yet |
 | 15 | Prototype pollution in settings | `proto-settings` | 4 | Not built yet |
@@ -1064,3 +1064,234 @@ admin opens it, its script never runs.
 - **Limit size and count**, and scan uploads for malware where users share files with each other.
 - **Test it**: try double extensions (`.png.html`), uppercase (`.PNG.HTML`),
   SVG with script, a fake `Content-Type` in Burp, and names with `../`.
+
+---
+
+## How a JWT works (background for the next two challenges)
+
+A JSON Web Token is three base64url parts joined by dots: `header.payload.signature`.
+
+- **Header:** `{"alg":"HS256","typ":"JWT"}`, which says how the token was signed.
+- **Payload:** `{"sub":"2","iat":...,"exp":...}`. Here `sub` is the user id.
+- **Signature:** `HMAC-SHA256(secret, header + "." + payload)`.
+
+Base64url is **encoding, not encryption**: anyone can read and change the
+header and payload. The only thing that makes a token trustworthy is the
+signature, which nobody can produce without the secret. Both bugs below break
+that one guarantee.
+
+---
+
+## Unsigned and delivered (`jwt-none`)
+
+**Category:** Authentication · **Difficulty:** 2 ·
+**OWASP Top 10:** A07 Identification and Authentication Failures · **CWE-347:** Improper Verification of Cryptographic Signature
+
+### 1. The bug in one sentence
+
+The server reads the token's own header to decide how to check it, and when
+the header says `"alg": "none"` it skips the signature, so anyone can write
+an unsigned token that says they're the admin.
+
+### 2. Where it is
+
+`src/auth/tokens.js`: `verifyToken()`, which `loadUser` calls on every request.
+
+### 3. The vulnerable code
+
+```js
+// VULNERABLE
+const decoded = jwt.decode(token, { complete: true });
+const alg = decoded && typeof decoded.header.alg === 'string' ? decoded.header.alg : '';
+if (alg.toLowerCase() === 'none' && decoded.payload && typeof decoded.payload === 'object') {
+  return decoded.payload;
+}
+```
+
+- `jwt.decode()` **only base64-decodes**. Its documentation warns that it
+  doesn't verify anything. It's meant for reading a token you've already verified.
+- The code then lets the **token** choose the algorithm. The JWT standard
+  (RFC 7519) does define `"alg": "none"` for tokens whose integrity is
+  protected some other way, but a login token has no other protection.
+- The comparison is case-insensitive, just as some real libraries were, so
+  `None` and `NONE` work too. Filters that block only lowercase `none` are a
+  classic incomplete fix.
+
+### 4. Why it happens
+
+- **Early JWT libraries trusted `alg` by default.** In 2015 Tim McLean
+  showed that several popular libraries accepted `none` or could be tricked
+  into confusing algorithms (the RS256/HS256 "key confusion" attack).
+- **Home-made verification.** Developers who decode the token, check `exp`,
+  and "verify if there's a signature" recreate the bug by accident.
+- **Debugging code left in:** "accept unsigned tokens in development" that
+  ships to production.
+- **Confusing `decode` with `verify`.** The names sound similar, and both
+  return the payload.
+
+### 5. How it's exploited
+
+<details>
+<summary>Spoiler: the exploit</summary>
+
+1. Log in as alice and copy the `session` cookie (DevTools → Application →
+   Cookies, or Burp).
+2. Decode it, for example in Burp's Decoder, CyberChef or jwt.io. The payload
+   is something like `{"sub":"2",...}`.
+3. Build a new token:
+   - header `{"alg":"none","typ":"JWT"}`, base64url-encoded
+   - payload `{"sub":"1"}`, base64url-encoded. User 1 is the admin.
+   - an **empty** signature, but **keep the final dot**: `eyJhbGci...J9.eyJzdWIiOiIxIn0.`
+
+   Burp's **JWT Editor** extension does this in one click with its
+   "none Signing Algorithm" attack.
+4. Replace your `session` cookie with it and open `/admin`. The navbar says
+   "Signed in as admin", and the staff notice shows the `jwt-none` flag.
+5. Try `/admin/vault`: it still refuses, because it insists on a real signature.
+
+</details>
+
+### 6. Impact
+
+Complete authentication bypass: the attacker becomes **any user**, including
+admins, without a password. Every action and every piece of data in the app is
+open to them. That's typically rated critical.
+
+### 7. The fix
+
+```js
+// SECURE
+return jwt.verify(token, signingSecret(), { algorithms: ['HS256'] });
+```
+
+- `jwt.verify()` **checks the signature** and the expiry.
+- `algorithms: ['HS256']` means **the server decides** which algorithm is
+  acceptable. A token whose header says `none`, `RS256` or anything else is
+  rejected before any other check.
+
+**Why it blocks the attack:** the forged token's header says `none`, which
+isn't in the allowed list, so `verify()` throws, `verifyToken()` returns
+`null`, and you're treated as logged out.
+
+### 8. Fixing it in production
+
+- **Always pass an explicit algorithm list** to your library's verify function, with exactly one algorithm if you can.
+- **Never use `decode` for authentication.** Search the codebase for it.
+- **Use a maintained library**, kept up to date (`jsonwebtoken`, `jose`), rather than your own parser.
+- **For asymmetric keys (RS256/ES256), keep them apart from HMAC.** Check that the key type matches the algorithm, which blocks key-confusion attacks.
+- **Don't trust other header fields either:** `kid`, `jku` and `x5u` can point the server at a key the attacker controls. Look keys up from your own allowlist.
+- **Test it:** Burp's JWT Editor and `jwt_tool` try `none`, case variations and key confusion automatically.
+
+---
+
+## Crack the seal (`jwt-weak-secret`)
+
+**Category:** Authentication · **Difficulty:** 3 ·
+**OWASP Top 10:** A02 Cryptographic Failures · **CWE-521/CWE-326:** Weak Password Requirements / Inadequate Encryption Strength
+
+### 1. The bug in one sentence
+
+Login tokens are signed with a common password as the HMAC key, so anyone
+with one token can guess the key offline, and then sign valid tokens for any user.
+
+### 2. Where it is
+
+`src/auth/tokens.js`: `signingSecret()` and `getWeakSecret()`.
+
+### 3. The vulnerable code
+
+```js
+const WEAK_SECRETS = [
+  'sunshine', 'princess', 'football', 'iloveyou', 'dragon',
+  'monkey', 'shadow', 'superman', 'butterfly', 'chocolate',
+];
+
+function signingSecret() {
+  if (isVulnerable('jwt-weak-secret')) {
+    // VULNERABLE
+    return getWeakSecret();
+  }
+  // SECURE
+  return SECRET;
+}
+```
+
+One of those words is picked at random on each install and stored in the
+`lab_secrets` table, so the source code doesn't reveal which. They're all near
+the top of `rockyou.txt`, a real list of 14 million leaked passwords that
+every cracking tool uses.
+
+The verification itself is perfect here: `jwt.verify` with
+`algorithms: ['HS256']`. The problem is purely the **key**.
+
+### 4. Why it happens
+
+- **Tutorial secrets ship to production:** `secret`, `changeme`, `your-256-bit-secret` (jwt.io's own example), `keyboard cat`.
+- **Treating the key like a password** that a human has to remember, rather than random bytes generated by a machine.
+- **Not realising every token is a test sample.** A password guess against
+  a login form is slow, rate-limited and logged. A guess against a token is a
+  single HMAC computation on the attacker's own machine.
+- **Secrets copied into `.env.example` files** or repositories, then reused.
+
+### 5. How it's exploited
+
+<details>
+<summary>Spoiler: the exploit</summary>
+
+1. Log in as alice and copy your `session` cookie. That's all you need from the server.
+2. Crack it offline. With `hashcat` (mode 16500 is "JWT"):
+
+   ```
+   hashcat -a 0 -m 16500 token.txt rockyou.txt
+   ```
+
+   or with `jwt_tool`:
+
+   ```
+   python jwt_tool.py <token> -C -d rockyou.txt
+   ```
+
+   Burp's JWT Editor can't crack, but you can paste the word into it afterwards.
+   A short wordlist cracks it in well under a second.
+3. Sign a new HS256 token with the cracked secret and the payload
+   `{"sub":"1"}`. Use jwt.io, JWT Editor (make a new symmetric key whose `k` is
+   the base64url of the secret), `jwt_tool -S hs256 -p <secret> -I -pc sub -pv 1`,
+   or a few lines of Node with `jsonwebtoken`.
+4. Put it in your `session` cookie and open `/admin/vault`. Because the
+   signature is genuine, the vault opens and shows the `jwt-weak-secret` flag.
+
+</details>
+
+### 6. Impact
+
+The same as `jwt-none`, **any user, including admins**, but quieter and harder to fix:
+
+- Forged tokens are **cryptographically valid**. No log or signature check can tell them apart from real ones.
+- Cracking is **offline**: no failed logins, no rate limit, nothing for monitoring to see.
+- Until the key is changed, *every* token the attacker makes works, even after the victims change their passwords.
+
+### 7. The fix
+
+```js
+// SECURE: 64 random bytes from the operating system's secure random source
+const secret = crypto.randomBytes(64).toString('hex');
+```
+
+512 random bits means 2^512 possible keys. No wordlist contains it, and even
+a trillion guesses a second for the age of the universe covers a vanishingly
+small fraction.
+
+**Why it blocks the attack:** when the mode is switched, existing tokens stop
+working (they were signed with the weak key), and the new token you get after
+logging in is signed with the random key. Your wordlist never reproduces its
+signature, so you can't forge one. A token forged with the old cracked word
+fails verification.
+
+### 8. Fixing it in production
+
+- **Generate keys with a cryptographically secure random source**: `crypto.randomBytes(32)` or more (at least 256 bits for HS256).
+- **Keep them in a secrets manager** (Vault, AWS Secrets Manager, Azure Key Vault) or environment configuration, never in code or examples.
+- **Rotate keys**, and support several at once using the `kid` header that looks up your *own* keys, so you can rotate without logging everyone out.
+- **Consider asymmetric signatures (RS256/ES256/EdDSA)** when several services verify tokens: they only need the public key, so a breach of one service doesn't reveal the signing key.
+- **Keep tokens short-lived** and have a way to revoke them, such as a token version number stored with the user.
+- **Check for it:** run `jwt_tool` or hashcat against your own tokens with common wordlists as part of security testing.

@@ -5,6 +5,9 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const jwt = require('jsonwebtoken');
 
+const db = require('../db');
+const { isVulnerable } = require('../middleware/challenges');
+
 const SESSION_COOKIE = 'session';
 const TOKEN_LIFETIME_SECONDS = 2 * 60 * 60;
 
@@ -44,26 +47,82 @@ function loadSecret() {
 
 const SECRET = loadSecret();
 
+// For jwt-weak-secret: common passwords, every one of them near the top of
+// the well-known rockyou.txt password list. One is picked at random per install.
+const WEAK_SECRETS = [
+  'sunshine', 'princess', 'football', 'iloveyou', 'dragon',
+  'monkey', 'shadow', 'superman', 'butterfly', 'chocolate',
+];
+
+// The weak secret is stored in the database, like a flag, so it changes per
+// install. It's picked the first time it's needed, so a reseed (which empties
+// lab_secrets) picks a new one.
+function getWeakSecret() {
+  const row = db.prepare("SELECT value FROM lab_secrets WHERE name = 'weak_jwt_secret'").get();
+  if (row) {
+    return row.value;
+  }
+  const choice = WEAK_SECRETS[crypto.randomInt(WEAK_SECRETS.length)];
+  db.prepare("INSERT OR IGNORE INTO lab_secrets (name, value) VALUES ('weak_jwt_secret', ?)").run(choice);
+  return db.prepare("SELECT value FROM lab_secrets WHERE name = 'weak_jwt_secret'").get().value;
+}
+
+// The key used both to sign new tokens and to check them.
+function signingSecret() {
+  if (isVulnerable('jwt-weak-secret')) {
+    // VULNERABLE: a common password as the signing key. Every token the
+    // server hands out is a sample an attacker can test guesses against
+    // offline: sign the same header and payload with each candidate, and
+    // the one that reproduces the signature is the key.
+    return getWeakSecret();
+  }
+  // SECURE: 64 random bytes. No password list contains it, and trying every
+  // possible value would take longer than the age of the universe.
+  return SECRET;
+}
+
 function signToken(userId) {
   // The token only says who you are (sub = subject). Your role is looked up in
   // the database on every request, so if an admin demotes someone, it takes
   // effect at once instead of when their token expires.
-  return jwt.sign({}, SECRET, {
+  return jwt.sign({}, signingSecret(), {
     algorithm: 'HS256',
     subject: String(userId),
     expiresIn: TOKEN_LIFETIME_SECONDS,
   });
 }
 
-// Returns the token's payload, or null if the token is invalid or expired.
-function verifyToken(token) {
+// Checks the signature, always. Returns the payload, or null if the token is
+// invalid or expired. The admin vault uses this directly, in both modes.
+function verifySignedToken(token) {
   try {
     // Only HS256 is accepted. Without this list, the library would go by the
     // "alg" field in the token's own header, and the attacker writes that header.
-    return jwt.verify(token, SECRET, { algorithms: ['HS256'] });
+    return jwt.verify(token, signingSecret(), { algorithms: ['HS256'] });
   } catch {
     return null;
   }
+}
+
+// Used on every request to work out who is logged in.
+function verifyToken(token) {
+  if (isVulnerable('jwt-none')) {
+    // VULNERABLE: decode() reads the token WITHOUT checking anything. The code
+    // then trusts the "alg" the token claims for itself, and "none" means
+    // "this token isn't signed". Whoever writes the token writes its header,
+    // so an attacker can declare their own token unsigned and put any user
+    // id in the payload.
+    const decoded = jwt.decode(token, { complete: true });
+    const alg = decoded && typeof decoded.header.alg === 'string' ? decoded.header.alg : '';
+    if (alg.toLowerCase() === 'none' && decoded.payload && typeof decoded.payload === 'object') {
+      return decoded.payload;
+    }
+  }
+
+  // SECURE: the server decides which algorithm is acceptable (HS256 only),
+  // never the token. An unsigned token, or one that claims another
+  // algorithm, fails the check.
+  return verifySignedToken(token);
 }
 
 const cookieOptions = {
@@ -94,4 +153,11 @@ function clearSessionCookie(res) {
   res.clearCookie(SESSION_COOKIE, cookieOptions);
 }
 
-module.exports = { SESSION_COOKIE, signToken, verifyToken, setSessionCookie, clearSessionCookie };
+module.exports = {
+  SESSION_COOKIE,
+  signToken,
+  verifyToken,
+  verifySignedToken,
+  setSessionCookie,
+  clearSessionCookie,
+};

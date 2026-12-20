@@ -92,6 +92,14 @@ CREATE TABLE challenges (
   solved_at  TEXT
 );
 
+-- Secrets that belong to challenges and change on every install, such as the
+-- weak JWT secret for jwt-weak-secret. Kept in the database, like flags, so
+-- they're never written in the source code.
+CREATE TABLE lab_secrets (
+  name  TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
 -- Internal notes for the shop's staff. No page reads this table: the only way
 -- to see it from the website is through the sqli-search challenge.
 CREATE TABLE secret_notes (

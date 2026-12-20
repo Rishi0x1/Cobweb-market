@@ -47,4 +47,18 @@ module.exports = [
     difficulty: 3,
     description: 'Only PNG avatars are allowed, and the admin personally opens every new avatar to check it. How does the shop decide what counts as a PNG?',
   },
+  {
+    id: 'jwt-none',
+    name: 'Unsigned and delivered',
+    category: 'Authentication',
+    difficulty: 2,
+    description: 'Your login is a signed token in a cookie. The admin panel at /admin has a flag on it. Does the server really insist on that signature?',
+  },
+  {
+    id: 'jwt-weak-secret',
+    name: 'Crack the seal',
+    category: 'Authentication',
+    difficulty: 3,
+    description: 'The vault at /admin/vault accepts nothing but a properly signed admin token. Properly signed with what, though?',
+  },
 ];
