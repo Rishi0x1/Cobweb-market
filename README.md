@@ -96,10 +96,38 @@ Open http://127.0.0.1:3000. Press Ctrl+C to stop it.
 This builds the shop, admin bot and internal services from your checkout.
 The first build downloads Chromium and can take several minutes. Wait for
 the shop's startup message. Only the shop publishes a host port, on loopback.
-If port 3000 is busy, stop your other copy of Cobweb Market first.
 
-For the latest **published release**, run `docker compose pull` followed by
-`docker compose up --no-build`. That release can lag behind this branch.
+For the latest **published release** on Linux AMD64 containers, run
+`docker compose pull` followed by `docker compose up --no-build`. That
+release can lag behind this branch. If you see “no matching manifest”
+on ARM, use the source build above.
+
+### Checking Docker startup
+
+Run `docker compose ps` in a second terminal. The shop, bot and internal
+API should all show `healthy`. Use `docker compose logs --tail 50` to diagnose
+a service that exits or stays unhealthy. To verify Chromium too, open
+**Request catcher**, send a test visit and reload after a few seconds.
+
+If Docker reports **Pool overlaps**, a stopped project can still hold the
+network. Run `docker compose down` in the old checkout if you no longer
+need it running. This keeps the database and uploads. Avoid `-v` unless
+you intend to delete them.
+
+To run a separate copy or resolve **port already allocated**, put the
+following lines in the new checkout's local `.env` file. Use an unused
+port and an unused third octet (0–255) for the private network.
+
+```dotenv
+COBWEB_PORT=18327
+COBWEB_LAB_OCTET=185
+```
+
+Run `docker compose -p cobweb-second up --build` and open
+http://127.0.0.1:18327. Use the same `-p cobweb-second` for subsequent
+Compose commands in this copy. The example selects `172.30.185.0/24`
+for both the private network and the lab guard. Defaults are port 3000
+and `172.30.83.0/24`. The bot and internal API stay private.
 
 ### In GitHub Codespaces
 

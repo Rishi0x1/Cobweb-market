@@ -14,12 +14,19 @@ services:
       INTERNAL_API_URL: http://internal-api:4100
       IMAGE_CDN_ORIGIN: http://cdn:4101
       # The lab guard only lets the app fetch addresses on the lab network.
-      LAB_ALLOWED_CIDRS: 172.30.83.0/24
+      LAB_ALLOWED_CIDRS: &lab_subnet "172.30.${COBWEB_LAB_OCTET:-83}.0/24"
     ports:
       # Publish on the host's loopback address only. Writing "3000:3000" would
       # publish it on every network interface, so anyone on the same Wi-Fi
       # could reach this deliberately vulnerable app.
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${COBWEB_PORT:-3000}:3000"
+    healthcheck:
+      # The first start creates the database before Express accepts requests.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/challenges').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
     # Runs a tiny init process as the container's first process. It passes
     # stop signals on to Node, so `docker compose down` stops the app at once
     # instead of waiting 10 seconds and killing it.
@@ -48,6 +55,11 @@ services:
       PORT: 4000
       # The app's name on the lab network. The bot visits nothing else.
       APP_URL: http://shop.test:3000
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
     # No "ports:" section, on purpose. Nothing on your computer, or anywhere
     # else, can reach the bot. Only containers on the lab network can.
     init: true
@@ -60,6 +72,11 @@ services:
     build: ./services/internal-api
     environment:
       HOST: 0.0.0.0
+    healthcheck:
+      test: ["CMD", "node", "-e", "Promise.all(['http://127.0.0.1:4100/health', 'http://127.0.0.1:4101/avatars/web.png'].map(url => fetch(url))).then(rs => process.exit(rs.every(r => r.ok) ? 0 : 1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
     # No "ports:" section: like the bot, it's only reachable from the lab
     # network. That's what makes it "internal", and why reaching it from
     # your browser takes an SSRF.
@@ -80,7 +97,7 @@ networks:
     # exactly which addresses belong to the lab.
     ipam:
       config:
-        - subnet: 172.30.83.0/24
+        - subnet: *lab_subnet
 
 volumes:
   cobweb-data:
