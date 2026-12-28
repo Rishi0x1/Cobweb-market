@@ -21,6 +21,8 @@ a cart, coupons and orders, but it's full of deliberate security holes. It's
 built for practising web application security: find the bugs, capture the
 flags, then switch each bug to its secure version and watch your attack fail.
 
+[Quick start](#quick-start) · [Installation guide](docs/INSTALLATION.md) · [Troubleshooting](docs/INSTALLATION.md#troubleshooting) · [How to play](#how-to-play)
+
 <p align="center">
   <img src="docs/screenshots/home.png" alt="The Cobweb Market home page: a hero with a dewy spider web, delivery perks and illustrated product cards" width="100%">
 </p>
@@ -79,126 +81,45 @@ flags, then switch each bug to its secure version and watch your attack fail.
 
 ## Quick start
 
-### With Docker and automatic updates (recommended for AMD64)
+Choose one setup. Each participant runs a separate lab with their own flags and progress.
 
-Install [Docker](https://docs.docker.com/get-docker/) with Docker Compose
-and Git. If you use Docker Desktop, start it first. If you already have
-the repository, open a terminal in its root. Existing users can get the
-launchers once with `git pull --ff-only` on a clean main branch.
+| Where you want to play | Setup |
+| --- | --- |
+| Windows, Linux or Intel Mac with an x64 processor | [Docker with automatic updates](#docker-with-automatic-updates) |
+| Browser only | [Private GitHub Codespace](docs/INSTALLATION.md#github-codespaces) |
+| Apple Silicon, ARM or a development checkout | [Build from source](docs/INSTALLATION.md#build-from-source) |
+| Node.js 24+ without Docker | [Local npm setup](docs/INSTALLATION.md#nodejs-and-npm) |
+| Kali Linux inside Windows | [WSL setup](docs/INSTALLATION.md#kali-linux-and-wsl) |
 
-```
+### Docker with automatic updates
+
+**1. Prepare your computer.** Install [Git](https://git-scm.com/downloads)
+and [Docker with Compose](https://docs.docker.com/get-docker/). Start Docker
+Desktop or Docker Engine. Windows users need Git for Windows.
+
+**2. Download the project once.** Open PowerShell or a terminal and run:
+
+```sh
 git clone https://github.com/Rishi0x1/Cobweb-market.git
 cd Cobweb-market
 ```
 
-Start Docker Desktop, then run one command each time you want to play.
-Windows uses the shell bundled with Git for Windows. Linux and macOS need
-`sh`, `curl`, `awk` and `grep`.
+**3. Start the lab.** Run the command for your system from the project folder.
 
-| Action | Windows PowerShell | Linux / macOS |
-| --- | --- | --- |
-| Start with automatic updates | `.\start.cmd` | `./start.sh` |
-| Check versions without starting Docker | `.\start.cmd --check` | `./start.sh --check` |
-| Show available updates in the shop and stay on the installed version | `.\start.cmd --notify` | `./start.sh --notify` |
-| Apply the stable update now | `.\start.cmd --update` | `./start.sh --update` |
-| Start using only cached images | `.\start.cmd --offline` | `./start.sh --offline` |
+| Windows PowerShell | Linux or Intel macOS |
+| --- | --- |
+| `.\start.cmd` | `./start.sh` |
 
-Open the printed address (usually http://127.0.0.1:3000). Stop the lab with
-`docker compose down`. Keep the same checkout and Compose project name to
-reuse your database and uploads. Never expose the shop publicly.
+The first download can take several minutes. Wait for the launcher to print
+`Open http://...`. It checks the shop, admin bot and internal services.
 
-The launcher checks [stable releases](https://github.com/Rishi0x1/Cobweb-market/releases/latest)
-at startup. It downloads all three versioned images before switching over.
-It saves the healthy version in `.cobweb/version` after the services pass
-their checks. The first run needs internet access unless the matching images
-are already on disk. Keep previous images cached for recovery. If an upgrade
-fails, the launcher tries the previous version. This restores containers,
-not a database snapshot. Back up important data before updating.
+**4. Sign in.** Open [Cobweb Market](http://127.0.0.1:3000) on the same
+computer. Use `alice` / `alice-loves-spiders` and open **Challenges**.
 
-The launcher updates Docker images only. It leaves your checkout, local
-configuration and npm installation alone. Check [release notes](CHANGELOG.md)
-for any launcher or Compose changes that require a Git pull. The application
-has no access to the Docker socket. If a launch is interrupted, confirm no
-launcher is running before removing an empty `.cobweb/lock` directory.
+**5. Stop and resume.** Run `docker compose down` to stop the lab and keep
+your progress. Next time, return to the same folder and repeat step 3.
 
-Maintainers should update the app version in `package.json` and the lockfile,
-add release notes to `CHANGELOG.md`, then push a matching stable tag such as
-`v1.3.0`. GitHub Actions tests the launcher and publishes the GitHub release
-after all three images build. A push to `main` alone does not trigger updates.
-Keep migrations in `src/db/migrations/` compatible with the previous version
-so it can still start if the new containers fail.
-
-### Building from source (development and ARM)
-
-Run `docker compose up --build` from the repository root. Press Ctrl+C to stop.
-
-This builds the shop, admin bot and internal services from your checkout.
-The first build downloads Chromium and can take several minutes. Wait for
-the shop's startup message. Only the shop publishes a host port, on loopback.
-
-Published images currently target Linux AMD64. If you see “no matching
-manifest” on ARM, use the source build above.
-
-### Checking Docker startup
-
-Run `docker compose ps` in a second terminal. The shop, bot and internal
-API should all show `healthy`. Use `docker compose logs --tail 50` to diagnose
-a service that exits or stays unhealthy. To verify Chromium too, open
-**Request catcher**, send a test visit and reload after a few seconds.
-
-If Docker reports **Pool overlaps**, a stopped project can still hold the
-network. Run `docker compose down` in the old checkout if you no longer
-need it running. This keeps the database and uploads. Avoid `-v` unless
-you intend to delete them.
-
-To run a separate copy or resolve **port already allocated**, put the
-following lines in the new checkout's local `.env` file. Use an unused
-port and an unused third octet (0–255) for the private network.
-
-```dotenv
-COBWEB_PORT=18327
-COBWEB_LAB_OCTET=185
-```
-
-Run `docker compose -p cobweb-second up --build` and open
-http://127.0.0.1:18327. Use the same `-p cobweb-second` for subsequent
-Compose commands in this copy. The example selects `172.30.185.0/24`
-for both the private network and the lab guard. Defaults are port 3000
-and `172.30.83.0/24`. The bot and internal API stay private.
-
-### In GitHub Codespaces
-
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Rishi0x1/Cobweb-market)
-
-When the Codespace has started, run `docker compose up --build` in its
-terminal and open the forwarded port 3000.
-
-**Keep the port private.** Codespaces makes forwarded ports private by
-default, so only you can open them. Never change it to public.
-
-### With npm
-
-You need Node.js 24 or newer. In the project root, run the following
-commands. In Windows PowerShell, use `npm.cmd` in place of `npm` if script
-execution is restricted.
-
-```
-npm ci --ignore-scripts
-npm run dev
-```
-
-Open http://127.0.0.1:3000. Some challenges need extra helpers, each in its
-own terminal:
-
-| Command | What it runs | Needed for |
-| ------- | ------------ | ---------- |
-| `npm run bot:install` | Installs the admin bot and downloads Chromium (about 150 MB), once | The bot |
-| `npm run bot` | The admin bot | The XSS and upload challenges |
-| `npm run lab` | The fake internal services | The SSRF challenge |
-
-Use the same hostname throughout a session. If a profile or simulator form
-expires after a restart, reopen the page and submit the fresh form.
-New challenge entries appear on startup without resetting your progress.
+[Full installation guide](docs/INSTALLATION.md) · [Updates and offline use](docs/INSTALLATION.md#updates-and-offline-use) · [Troubleshooting](docs/INSTALLATION.md#troubleshooting)
 
 ## How to play
 
@@ -284,7 +205,7 @@ src/
 services/
   bot/               the admin bot (Playwright and Chromium)
   internal-api/      the fake internal services for SSRF
-docs/                the banner and screenshots in this README
+docs/                installation guide, banner and screenshots
 ```
 
 </details>
@@ -302,6 +223,15 @@ talk about a new challenge. Each one needs:
 Challenges must never allow code execution on the server, and planted
 "secrets" must look obviously fake. To report a bug in the lab's safety
 layers, see [SECURITY.md](SECURITY.md).
+
+### Publishing a release
+
+Maintainers should update the app version in `package.json` and the lockfile,
+add release notes to `CHANGELOG.md`, then push a matching stable tag such as
+`v1.3.0`. GitHub Actions tests the launcher and publishes the GitHub release
+after all three images build. A push to `main` alone does not trigger updates.
+Keep migrations in `src/db/migrations/` compatible with the previous version
+so it can still start if the new containers fail.
 
 ## License
 
