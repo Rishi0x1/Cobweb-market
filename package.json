@@ -5,11 +5,11 @@
   "private": true,
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
-    "seed": "node src/db/seed.js",
-    "bot": "node services/bot/server.js",
-    "lab": "node services/internal-api/server.js",
+    "start": "node -e \"require('node:module').createRequire(process.env.npm_package_json)('./src/run')\"",
+    "dev": "node -e \"require('node:module').createRequire(process.env.npm_package_json)('./src/run')\"",
+    "seed": "node -e \"require('node:module').createRequire(process.env.npm_package_json)('./src/run')\"",
+    "bot": "node -e \"require('node:module').createRequire(process.env.npm_package_json)('./src/run')\"",
+    "lab": "node -e \"require('node:module').createRequire(process.env.npm_package_json)('./src/run')\"",
     "bot:install": "cd services/bot && npm install && npx playwright-core install chromium"
   },
   "engines": {
