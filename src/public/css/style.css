@@ -1178,9 +1178,15 @@ ul.form-error {
 
 .profile-layout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 1.5rem;
   align-items: start;
+}
+
+/* The grid already spaces cards in both layouts. */
+.profile-layout > .form-card {
+  margin-top: 0;
+  min-width: 0;
 }
 
 .avatar {

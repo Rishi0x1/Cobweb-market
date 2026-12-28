@@ -33,8 +33,11 @@ services:
     networks:
       # "default" is how the published port reaches the app from your computer.
       # "lab" is the private network it shares with the bot.
-      - default
-      - lab
+      default: {}
+      lab:
+        # Chromium upgrades the hostname "app" to HTTPS. The shop speaks HTTP.
+        aliases:
+          - shop.test
 
   bot:
     # Pulled with `docker compose pull`, or built here from the code with --build.
@@ -44,7 +47,7 @@ services:
       HOST: 0.0.0.0
       PORT: 4000
       # The app's name on the lab network. The bot visits nothing else.
-      APP_URL: http://app:3000
+      APP_URL: http://shop.test:3000
     # No "ports:" section, on purpose. Nothing on your computer, or anywhere
     # else, can reach the bot. Only containers on the lab network can.
     init: true

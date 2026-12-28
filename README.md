@@ -6,7 +6,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2F7D5B"></a>
   <img alt="Node.js 24 or newer" src="https://img.shields.io/badge/node-24%2B-6B4C8A?logo=nodedotjs&logoColor=white">
   <img alt="Runs with Docker Compose" src="https://img.shields.io/badge/docker-compose-2D1838?logo=docker&logoColor=white">
-  <img alt="11 challenges" src="https://img.shields.io/badge/challenges-11-FFB627">
+  <img alt="12 challenges" src="https://img.shields.io/badge/challenges-12-FFB627">
   <img alt="Intentionally vulnerable" src="https://img.shields.io/badge/intentionally-vulnerable-E0445B">
   <a href="https://github.com/Rishi0x1/Cobweb-market/actions/workflows/publish-images.yml"><img alt="Image build" src="https://github.com/Rishi0x1/Cobweb-market/actions/workflows/publish-images.yml/badge.svg"></a>
 </p>
@@ -37,8 +37,8 @@ flags, then switch each bug to its secure version and watch your attack fail.
 
 **A lab built for learning**
 
-- **11 challenges** from beginner to hard: access control, SQL injection,
-  XSS, file uploads, JWTs, SSRF, race conditions and prototype pollution.
+- **12 challenges** from beginner to hard: access control, SQL injection,
+  XSS, file uploads, JWTs, SSRF, race conditions, prototype pollution and a CSRF simulation.
 - **Vulnerable and secure modes** for every challenge, switched with one
   click. Both versions sit side by side in the code, marked with
   `// VULNERABLE:` and `// SECURE:` comments.
@@ -81,39 +81,44 @@ flags, then switch each bug to its secure version and watch your attack fail.
 
 ### With Docker (recommended)
 
-You need [Docker](https://docs.docker.com/get-docker/) with Docker Compose.
+Install [Docker](https://docs.docker.com/get-docker/) with Docker Compose
+and Git. If you use Docker Desktop, start it first. If you already have
+the repository, open a terminal in its root and skip the first two commands.
 
 ```
 git clone https://github.com/Rishi0x1/Cobweb-market.git
 cd Cobweb-market
-docker compose pull
-docker compose up
+docker compose up --build
 ```
 
 Open http://127.0.0.1:3000. Press Ctrl+C to stop it.
 
-This downloads the prebuilt images from GitHub's container registry and starts
-the shop, the admin bot and the internal services for the SSRF challenge. Only
-the shop is reachable from your computer, and only at `127.0.0.1`.
+This builds the shop, admin bot and internal services from your checkout.
+The first build downloads Chromium and can take several minutes. Wait for
+the shop's startup message. Only the shop publishes a host port, on loopback.
+If port 3000 is busy, stop your other copy of Cobweb Market first.
 
-To build the images from the source code instead, run `docker compose up --build`.
+For the latest **published release**, run `docker compose pull` followed by
+`docker compose up --no-build`. That release can lag behind this branch.
 
 ### In GitHub Codespaces
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Rishi0x1/Cobweb-market)
 
-When the Codespace has started, run `docker compose pull` and then
-`docker compose up` in its terminal, and open the forwarded port 3000.
+When the Codespace has started, run `docker compose up --build` in its
+terminal and open the forwarded port 3000.
 
 **Keep the port private.** Codespaces makes forwarded ports private by
 default, so only you can open them. Never change it to public.
 
 ### With npm
 
-You need Node.js 24 or newer.
+You need Node.js 24 or newer. In the project root, run the following
+commands. In Windows PowerShell, use `npm.cmd` in place of `npm` if script
+execution is restricted.
 
 ```
-npm install
+npm ci --ignore-scripts
 npm run dev
 ```
 
@@ -125,6 +130,10 @@ own terminal:
 | `npm run bot:install` | Installs the admin bot and downloads Chromium (about 150 MB), once | The bot |
 | `npm run bot` | The admin bot | The XSS and upload challenges |
 | `npm run lab` | The fake internal services | The SSRF challenge |
+
+Use the same hostname throughout a session. If a profile or simulator form
+expires after a restart, reopen the page and submit the fresh form.
+New challenge entries appear on startup without resetting your progress.
 
 ## How to play
 
@@ -154,6 +163,7 @@ you need somewhere to send stolen data.
 | Long-distance relationship | Server-side request forgery | ●●●○ |
 | Double dip | Business logic | ●●●○ |
 | Inheritance | Prototype pollution | ●●●● |
+| Unwanted Gift | CSRF simulation | ●●○○ |
 
 ## Resetting
 

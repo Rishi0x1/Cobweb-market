@@ -82,4 +82,11 @@ module.exports = [
     difficulty: 4,
     description: 'Your settings are saved as JSON and merged into what you had before. Nobody has been made a premium member yet, so how could anyone see the /premium page?',
   },
+  {
+    id: 'csrf-profile',
+    name: 'Unwanted Gift',
+    category: 'Cross-site request forgery',
+    difficulty: 2,
+    description: 'Can a page outside the shop change a fictional customer’s gift preference? Compare what the browser sends with what the shop checks.',
+  },
 ];

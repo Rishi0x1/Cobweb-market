@@ -6,6 +6,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const express = require('express');
 const multer = require('multer');
+const { formToken, requireFormToken } = require('../middleware/csrf');
 
 const db = require('../db');
 const { AVATARS_DIR, detectImageType } = require('../uploads');
@@ -33,7 +34,8 @@ const upload = multer({
     // this, so a huge upload can't fill up the server's memory.
     fileSize: MAX_AVATAR_BYTES,
     files: 1,
-    fields: 0,
+    fields: 1, // The hidden CSRF token travels alongside the file.
+    fieldSize: 128,
   },
 });
 
@@ -66,6 +68,7 @@ function renderProfile(req, res, { status = 200, errors = [], saved = null, valu
   const { avatar_filename: avatarFilename } = findAvatar.get(req.user.id);
   res.status(status).render('profile', {
     title: 'Your profile',
+    csrfToken: formToken(req),
     avatarFilename,
     errors,
     saved,
@@ -83,7 +86,7 @@ router.get('/', (req, res) => {
   renderProfile(req, res, { saved });
 });
 
-router.post('/email', (req, res) => {
+router.post('/email', requireFormToken, (req, res) => {
   const email = field(req.body, 'email');
 
   if (!isValidEmail(email)) {
@@ -118,55 +121,58 @@ router.post('/avatar', (req, res, next) => {
       return next(err);
     }
 
-    if (!req.file) {
-      return renderProfile(req, res, { status: 400, errors: ['Choose an image to upload.'] });
-    }
-
-    let filename;
-
-    if (isVulnerable('upload-avatar')) {
-      // VULNERABLE: the only check is that the uploader's file name contains
-      // ".png" somewhere. The uploader chooses the name, so "avatar.png.html"
-      // passes, and the file's contents are never looked at.
-      if (!req.file.originalname.toLowerCase().includes('.png')) {
-        return renderProfile(req, res, { status: 400, errors: ['Avatars must be .png files.'] });
-      }
-
-      // VULNERABLE: the uploader's own file name is kept, extension and all.
-      // The extension decides the Content-Type the file is served with, so
-      // the uploader decides whether the browser treats it as an image or a page.
-      filename = keepOnlyFileName(req.file.originalname);
-      if (!filename) {
-        return renderProfile(req, res, { status: 400, errors: ['That file name is not allowed.'] });
-      }
-      fs.writeFileSync(path.join(AVATARS_DIR, filename), req.file.buffer);
-    } else {
-      // SECURE: the only check that matters: what the file's own bytes say it
-      // is. req.file.originalname and req.file.mimetype are ignored
-      // completely, because the uploader chooses both.
-      const extension = detectImageType(req.file.buffer);
-      if (!extension) {
-        return renderProfile(req, res, { status: 400, errors: ['Avatars must be PNG or JPEG images.'] });
-      }
-
-      // SECURE: a random name we choose ourselves, with the extension that
-      // matches what the file really is. The uploader's file name never
-      // reaches the disk, so it can't pick an extension like .html or .svg,
-      // overwrite another file, or contain "../" to escape the folder.
-      filename = `${crypto.randomBytes(16).toString('hex')}.${extension}`;
-      // flag 'wx' refuses to overwrite a file, just in case a name ever repeats.
-      fs.writeFileSync(path.join(AVATARS_DIR, filename), req.file.buffer, { flag: 'wx' });
-    }
-
-    replaceAvatar(req.user.id, filename);
-
-    // The admin "reviews" every new avatar by opening the file itself, carrying
-    // the upload-avatar flag in a readable cookie. This happens in both modes.
-    sendBotVisit(`/uploads/avatars/${encodeURIComponent(filename)}`, 'upload-avatar')
-      .catch((botErr) => console.error(botErr));
-
-    res.redirect('/profile?saved=avatar');
+    // Multer must parse the multipart fields before we can check the token.
+    next();
   });
+}, requireFormToken, (req, res) => {
+  if (!req.file) {
+    return renderProfile(req, res, { status: 400, errors: ['Choose an image to upload.'] });
+  }
+
+  let filename;
+
+  if (isVulnerable('upload-avatar')) {
+    // VULNERABLE: the only check is that the uploader's file name contains
+    // ".png" somewhere. The uploader chooses the name, so "avatar.png.html"
+    // passes, and the file's contents are never looked at.
+    if (!req.file.originalname.toLowerCase().includes('.png')) {
+      return renderProfile(req, res, { status: 400, errors: ['Avatars must be .png files.'] });
+    }
+
+    // VULNERABLE: the uploader's own file name is kept, extension and all.
+    // The extension decides the Content-Type the file is served with, so
+    // the uploader decides whether the browser treats it as an image or a page.
+    filename = keepOnlyFileName(req.file.originalname);
+    if (!filename) {
+      return renderProfile(req, res, { status: 400, errors: ['That file name is not allowed.'] });
+    }
+    fs.writeFileSync(path.join(AVATARS_DIR, filename), req.file.buffer);
+  } else {
+    // SECURE: the only check that matters: what the file's own bytes say it
+    // is. req.file.originalname and req.file.mimetype are ignored
+    // completely, because the uploader chooses both.
+    const extension = detectImageType(req.file.buffer);
+    if (!extension) {
+      return renderProfile(req, res, { status: 400, errors: ['Avatars must be PNG or JPEG images.'] });
+    }
+
+    // SECURE: a random name we choose ourselves, with the extension that
+    // matches what the file really is. The uploader's file name never
+    // reaches the disk, so it can't pick an extension like .html or .svg,
+    // overwrite another file, or contain "../" to escape the folder.
+    filename = `${crypto.randomBytes(16).toString('hex')}.${extension}`;
+    // flag 'wx' refuses to overwrite a file, just in case a name ever repeats.
+    fs.writeFileSync(path.join(AVATARS_DIR, filename), req.file.buffer, { flag: 'wx' });
+  }
+
+  replaceAvatar(req.user.id, filename);
+
+  // The admin "reviews" every new avatar by opening the file itself, carrying
+  // the upload-avatar flag in a readable cookie. This happens in both modes.
+  sendBotVisit(`/uploads/avatars/${encodeURIComponent(filename)}`, 'upload-avatar')
+    .catch((botErr) => console.error(botErr));
+
+  res.redirect('/profile?saved=avatar');
 });
 
 const MAX_LINK_LENGTH = 2000;
@@ -174,7 +180,7 @@ const MAX_LINK_LENGTH = 2000;
 const MAX_SHOWN_CHARACTERS = 2000;
 
 // Import an avatar from a link: the server fetches the image itself.
-router.post('/avatar-url', async (req, res) => {
+router.post('/avatar-url', requireFormToken, async (req, res) => {
   const link = field(req.body, 'url').slice(0, MAX_LINK_LENGTH);
   const values = { url: link };
 

@@ -29,7 +29,7 @@ function loadUser(req, res, next) {
 
 function requireLogin(req, res, next) {
   if (!req.user) {
-    return res.redirect('/login');
+    return res.redirect(req.baseUrl === '/csrf-lab' ? '/login?next=csrf-lab' : '/login');
   }
   next();
 }

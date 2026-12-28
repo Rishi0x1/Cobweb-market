@@ -96,13 +96,16 @@ router.post('/signup', async (req, res) => {
 });
 
 router.get('/login', (req, res) => {
+  const returnToLab = req.query.next === 'csrf-lab';
   if (req.user) {
-    return res.redirect('/');
+    return res.redirect(returnToLab ? '/csrf-lab' : '/');
   }
-  res.render('login', { title: 'Log in', error: null, values: {} });
+  res.render('login', { title: 'Log in', error: null, values: {}, returnToLab });
 });
 
 router.post('/login', async (req, res) => {
+  // Only allow a known destination. Never redirect to a URL supplied by a form.
+  const returnToLab = req.body.next === 'csrf-lab';
   const username = field(req.body, 'username');
   const password = typeof req.body.password === 'string' ? req.body.password : '';
 
@@ -118,12 +121,13 @@ router.post('/login', async (req, res) => {
     return res.status(401).render('login', {
       title: 'Log in',
       error: 'Invalid username or password.',
+      returnToLab,
       values: { username },
     });
   }
 
   setSessionCookie(res, user.id);
-  res.redirect('/');
+  res.redirect(returnToLab ? '/csrf-lab' : '/');
 });
 
 // POST, not GET: a GET link can be triggered from any other site, for example

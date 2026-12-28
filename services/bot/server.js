@@ -11,7 +11,7 @@ const { chromium } = require('playwright-core');
 const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT) || 4000;
 
-// The only site the bot will ever visit. In Docker this is http://app:3000,
+// The only site the bot will ever visit. In Docker this is http://shop.test:3000,
 // the app's name on the private network; when run directly it's the app on loopback.
 const APP_ORIGIN = new URL(process.env.APP_URL || 'http://127.0.0.1:3000').origin;
 

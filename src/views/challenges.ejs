@@ -19,6 +19,9 @@
         <span aria-label="Difficulty <%= challenge.difficulty %> of 4">Difficulty <span class="difficulty" aria-hidden="true"><%= '●'.repeat(challenge.difficulty) + '○'.repeat(4 - challenge.difficulty) %></span></span>
       </p>
       <p><%= challenge.description %></p>
+      <% if (challenge.id === 'csrf-profile') { %>
+        <p><a href="/csrf-lab">Open the gift preference simulator</a></p>
+      <% } %>
 
       <form class="inline-form" method="post" action="/challenges/<%= challenge.id %>/mode">
         <span>Mode:

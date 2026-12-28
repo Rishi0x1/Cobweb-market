@@ -1,0 +1,48 @@
+<%- include('partials/header') %>
+<p><a href="/challenges#csrf-profile">Back to challenge and mode switch</a></p>
+<h1>Unwanted Gift</h1>
+<p class="lead">Can a page outside the shop turn on gift wrapping for Sam?
+  Each simulation starts with wrapping off. Your account stays unchanged.</p>
+<div class="profile-layout">
+  <section class="form-card">
+    <h2>Set up a visit</h2>
+    <p>Model a form POST to shop.example.test over HTTPS. The shop uses a
+      SameSite=Lax session cookie. All pages here are fictional and use HTTPS.</p>
+    <form method="post" action="/csrf-lab" class="stack-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label for="page">Which page sends the form?</label>
+      <select id="page" name="page">
+        <% for (const item of pages) { %>
+          <option value="<%= item.id %>" <%= item.id === page.id ? 'selected' : '' %>><%= item.host %></option>
+        <% } %>
+      </select>
+      <label for="signedIn">Is Sam signed in to the shop?</label>
+      <select id="signedIn" name="signedIn">
+        <option value="yes" <%= signedIn ? 'selected' : '' %>>Yes</option>
+        <option value="no" <%= signedIn ? '' : 'selected' %>>No</option>
+      </select>
+      <button type="submit">Run simulation</button>
+    </form>
+  </section>
+  <section class="form-card">
+    <h2>Shop decision</h2>
+    <p>Mode <strong><%= vulnerable ? 'Vulnerable' : 'Secure' %></strong></p>
+    <% if (outcome) { %>
+      <p>Session cookie sent? <strong><%= outcome.hasSession ? 'Yes' : 'No' %></strong></p>
+      <p>Valid shop token sent? <strong><%= outcome.hasValidToken ? 'Yes' : 'No' %></strong></p>
+      <p>Gift wrapping <strong><%= outcome.accepted ? 'Off → On' : 'Off → Off' %></strong></p>
+      <% if (flag) { %>
+        <p class="form-success">An outside page changed Sam’s preference.</p>
+        <p><code><%= flag %></code></p>
+        <a href="/scoreboard">Submit your flag</a>
+      <% } else if (outcome.accepted) { %>
+        <p>The shop accepted its own form. Try another page.</p>
+      <% } else { %>
+        <p><%= outcome.hasSession ? 'The shop required a valid form token.' : 'The shop received no session cookie.' %></p>
+      <% } %>
+    <% } else { %>
+      <p>Run a simulation to see what the shop receives and whether it accepts the change.</p>
+    <% } %>
+  </section>
+</div>
+<%- include('partials/footer') %>
