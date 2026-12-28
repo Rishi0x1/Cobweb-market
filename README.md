@@ -79,28 +79,65 @@ flags, then switch each bug to its secure version and watch your attack fail.
 
 ## Quick start
 
-### With Docker (recommended)
+### With Docker and automatic updates (recommended for AMD64)
 
 Install [Docker](https://docs.docker.com/get-docker/) with Docker Compose
 and Git. If you use Docker Desktop, start it first. If you already have
-the repository, open a terminal in its root and skip the first two commands.
+the repository, open a terminal in its root. Existing users can get the
+launchers once with `git pull --ff-only` on a clean main branch.
 
 ```
 git clone https://github.com/Rishi0x1/Cobweb-market.git
 cd Cobweb-market
-docker compose up --build
 ```
 
-Open http://127.0.0.1:3000. Press Ctrl+C to stop it.
+Start Docker Desktop, then run one command each time you want to play.
+Windows uses the shell bundled with Git for Windows. Linux and macOS need
+`sh`, `curl`, `awk` and `grep`.
+
+| Action | Windows PowerShell | Linux / macOS |
+| --- | --- | --- |
+| Start with automatic updates | `.\start.cmd` | `./start.sh` |
+| Check versions without starting Docker | `.\start.cmd --check` | `./start.sh --check` |
+| Show available updates in the shop and stay on the installed version | `.\start.cmd --notify` | `./start.sh --notify` |
+| Apply the stable update now | `.\start.cmd --update` | `./start.sh --update` |
+| Start using only cached images | `.\start.cmd --offline` | `./start.sh --offline` |
+
+Open the printed address (usually http://127.0.0.1:3000). Stop the lab with
+`docker compose down`. Keep the same checkout and Compose project name to
+reuse your database and uploads. Never expose the shop publicly.
+
+The launcher checks [stable releases](https://github.com/Rishi0x1/Cobweb-market/releases/latest)
+at startup. It downloads all three versioned images before switching over.
+It saves the healthy version in `.cobweb/version` after the services pass
+their checks. The first run needs internet access unless the matching images
+are already on disk. Keep previous images cached for recovery. If an upgrade
+fails, the launcher tries the previous version. This restores containers,
+not a database snapshot. Back up important data before updating.
+
+The launcher updates Docker images only. It leaves your checkout, local
+configuration and npm installation alone. Check [release notes](CHANGELOG.md)
+for any launcher or Compose changes that require a Git pull. The application
+has no access to the Docker socket. If a launch is interrupted, confirm no
+launcher is running before removing an empty `.cobweb/lock` directory.
+
+Maintainers should update the app version in `package.json` and the lockfile,
+add release notes to `CHANGELOG.md`, then push a matching stable tag such as
+`v1.3.0`. GitHub Actions tests the launcher and publishes the GitHub release
+after all three images build. A push to `main` alone does not trigger updates.
+Keep migrations in `src/db/migrations/` compatible with the previous version
+so it can still start if the new containers fail.
+
+### Building from source (development and ARM)
+
+Run `docker compose up --build` from the repository root. Press Ctrl+C to stop.
 
 This builds the shop, admin bot and internal services from your checkout.
 The first build downloads Chromium and can take several minutes. Wait for
 the shop's startup message. Only the shop publishes a host port, on loopback.
 
-For the latest **published release** on Linux AMD64 containers, run
-`docker compose pull` followed by `docker compose up --no-build`. That
-release can lag behind this branch. If you see “no matching manifest”
-on ARM, use the source build above.
+Published images currently target Linux AMD64. If you see “no matching
+manifest” on ARM, use the source build above.
 
 ### Checking Docker startup
 

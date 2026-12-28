@@ -22,6 +22,15 @@
     </div>
   </div>
 
+  <% if (updateVersion) { %>
+    <details class="container" open>
+      <summary>Update available · v<%= version %> → v<%= updateVersion %></summary>
+      <p>Run <code>.\start.cmd --update</code> on Windows or <code>./start.sh --update</code>
+        on macOS or Linux when you are ready.
+        <a rel="noreferrer" href="https://github.com/Rishi0x1/Cobweb-market/releases/tag/v<%= updateVersion %>">Release notes</a></p>
+    </details>
+  <% } %>
+
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/">

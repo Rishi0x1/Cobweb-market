@@ -1,5 +1,6 @@
 const { isDatabaseEmpty, seedDatabase } = require('./db/seed');
 const { syncChallenges } = require('./middleware/challenges');
+const migrate = require('./db/migrations');
 
 // A brand-new install, such as the first `docker compose up`, has no tables yet,
 // and every page that reads the database would crash. Seeding here means the
@@ -9,6 +10,8 @@ if (isDatabaseEmpty()) {
   console.log('No database found, so creating one with sample data.');
   seedDatabase();
 }
+
+migrate();
 
 // Challenges added to the config since the last seed get their flag now,
 // without wiping anyone's progress on the others.

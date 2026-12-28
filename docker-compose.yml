@@ -1,13 +1,14 @@
 services:
   app:
     # Pulled with `docker compose pull`, or built here from the code with --build.
-    image: ghcr.io/rishi0x1/cobweb-market-app:latest
+    image: ghcr.io/rishi0x1/cobweb-market-app:${COBWEB_VERSION:-latest}
     build: .
     environment:
       # Inside the container the app must listen on every interface, or Docker
       # can't forward traffic to it.
       HOST: 0.0.0.0
       PORT: 3000
+      COBWEB_AVAILABLE: "${COBWEB_AVAILABLE:-}"
       # The bot's address on the private lab network.
       BOT_URL: http://bot:4000
       # The fake internal services for the SSRF challenge, on the lab network.
@@ -48,7 +49,7 @@ services:
 
   bot:
     # Pulled with `docker compose pull`, or built here from the code with --build.
-    image: ghcr.io/rishi0x1/cobweb-market-bot:latest
+    image: ghcr.io/rishi0x1/cobweb-market-bot:${COBWEB_VERSION:-latest}
     build: ./services/bot
     environment:
       HOST: 0.0.0.0
@@ -68,7 +69,7 @@ services:
 
   internal-api:
     # Pulled with `docker compose pull`, or built here from the code with --build.
-    image: ghcr.io/rishi0x1/cobweb-market-internal-api:latest
+    image: ghcr.io/rishi0x1/cobweb-market-internal-api:${COBWEB_VERSION:-latest}
     build: ./services/internal-api
     environment:
       HOST: 0.0.0.0

@@ -7,14 +7,24 @@ on:
     tags:
       - "v*"
 
-# The workflow's GITHUB_TOKEN gets only what it needs: read the code and
-# write packages. No other secrets are used.
+# Only the final release job can publish release notes.
 permissions:
   contents: read
   packages: write
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require a stable tag matching the app version
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+          sh tests/launcher.sh
+
   publish:
+    needs: validate
     runs-on: ubuntu-latest
     strategy:
       # One job per image, all running at the same time.
@@ -61,3 +71,17 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Announce the release only after all three images are published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "Cobweb Market $GITHUB_REF_NAME" --generate-notes \
+            --notes "See [changes and upgrade instructions](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md)."

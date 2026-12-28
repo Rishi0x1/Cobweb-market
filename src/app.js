@@ -25,6 +25,11 @@ const { cartCount } = require('./middleware/cart-count');
 const { notFound, errorHandler } = require('./middleware/errors');
 
 const app = express();
+const version = require('../package.json').version;
+const available = process.env.COBWEB_AVAILABLE || '';
+app.locals.version = version;
+app.locals.updateVersion = /^\d{1,8}\.\d{1,8}\.\d{1,8}$/.test(available)
+  && available.localeCompare(version, 'en', { numeric: true }) > 0 ? available : null;
 
 // By default Express adds "X-Powered-By: Express" to every response.
 // It helps no visitor, but it tells an attacker which framework to research.
