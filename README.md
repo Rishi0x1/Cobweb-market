@@ -49,8 +49,6 @@ flags, then switch each bug to its secure version and watch your attack fail.
 - **A request catcher** at `/catcher` that records anything your attacks send out.
 - **Lab guards** that stay on in every mode, so even the vulnerable app can't
   reach the internet or run code on your machine.
-- **A full write-up** of every bug in [`solutions/vulnlearning.md`](solutions/vulnlearning.md),
-  with the exploits hidden behind spoilers.
 
 ## Screenshots
 
@@ -157,12 +155,6 @@ you need somewhere to send stolen data.
 | Double dip | Business logic | ●●●○ |
 | Inheritance | Prototype pollution | ●●●● |
 
-> [!TIP]
-> **Stuck?** [`solutions/vulnlearning.md`](solutions/vulnlearning.md) explains
-> every bug: how to set up your tools, the vulnerable code, why it happens, the
-> exploit (hidden in a collapsed section), the impact, and how to fix it in
-> production. Try each challenge first.
-
 ## Resetting
 
 Reset the database (new flags, all challenges back to vulnerable, sample data
@@ -218,7 +210,6 @@ services/
   bot/               the admin bot (Playwright and Chromium)
   internal-api/      the fake internal services for SSRF
 docs/                the banner and screenshots in this README
-solutions/           spoilers
 ```
 
 </details>
@@ -232,7 +223,6 @@ talk about a new challenge. Each one needs:
 - a vulnerable and a secure version behind `isVulnerable('<id>')`, marked
   with `// VULNERABLE:` and `// SECURE:` comments
 - a flag placed with `getFlag('<id>')`, never written in the code
-- an entry in `solutions/vulnlearning.md`
 
 Challenges must never allow code execution on the server, and planted
 "secrets" must look obviously fake. To report a bug in the lab's safety

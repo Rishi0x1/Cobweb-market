@@ -4,9 +4,8 @@
 
 Cobweb Market is a training lab. It contains deliberate vulnerabilities:
 SQL injection, cross-site scripting, broken access control, weak login
-tokens, server-side request forgery and more. **Please don't report those**:
-they're the point. Each one is listed on the app's Challenges page, and
-explained (with spoilers) in [`solutions/`](solutions/).
+tokens, server-side request forgery and more. The app's Challenges page
+lists the intentional vulnerabilities. **Please don't report those.**
 
 **Never deploy it** to a public server, a shared network or anywhere other
 people can reach it. Run it on your own computer, where it listens on

@@ -9,6 +9,7 @@ data/
 
 # Files users upload
 uploads/
+/solutions/
 
 # Local settings and secrets
 .env
